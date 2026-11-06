@@ -17,5 +17,10 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Data-fetching effects intentionally set their loading state; the new
+      // React 19 rule is too strict for this pattern.
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

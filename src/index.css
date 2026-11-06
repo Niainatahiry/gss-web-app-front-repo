@@ -366,3 +366,46 @@ html body[data-scroll-locked] {
     transform: translateY(0) scale(1);
   }
 }
+
+/* ── Image skeleton — the YouTube-style shimmer ──
+   The frame keeps its size (aspect ratio on the parent) while the picture
+   loads, so the layout never jumps. The sweep runs on the compositor via
+   transform. The element carrying this class must be positioned (relative /
+   absolute) so ::after covers it. */
+@keyframes image-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.image-skeleton {
+  overflow: hidden;
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+.image-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.12),
+    transparent
+  );
+  animation: image-shimmer 1.4s infinite;
+}
+
+/* Error state: stop the sweep, keep the reserved frame. */
+.image-skeleton--static::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-skeleton::after {
+    animation: none;
+  }
+}

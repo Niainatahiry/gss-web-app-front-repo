@@ -1,0 +1,25 @@
+const descriptionStyles = [
+  'font-body text-sm leading-relaxed text-white/65',
+  '[&_p]:mb-3 [&_p]:leading-relaxed',
+  '[&_h1]:mt-4 [&_h1]:mb-2 [&_h1]:font-display [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-white/80',
+  '[&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-white/70',
+  '[&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-white/65',
+  '[&_h4]:mt-3 [&_h4]:mb-1 [&_h4]:font-display [&_h4]:text-sm [&_h4]:font-medium [&_h4]:text-white/60',
+  '[&_h5]:mt-3 [&_h5]:mb-1 [&_h5]:font-display [&_h5]:text-sm [&_h5]:font-medium [&_h5]:text-white/60',
+  '[&_h6]:mt-3 [&_h6]:mb-1 [&_h6]:font-display [&_h6]:text-xs [&_h6]:font-medium [&_h6]:text-white/55',
+  '[&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5',
+  '[&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5',
+  '[&_li]:mb-1',
+  '[&_strong]:font-semibold [&_strong]:text-white',
+  '[&_b]:font-semibold [&_b]:text-white',
+  '[&_em]:italic',
+  '[&_a]:text-secondary-100 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-secondary',
+  '[&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-white/50',
+  '[&_img]:my-3 [&_img]:w-full [&_img]:rounded-card',
+  '[&_video]:my-3 [&_video]:w-full [&_video]:rounded-card',
+  '[&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-hidden [&_table]:rounded-card',
+  '[&_th]:border [&_th]:border-white/10 [&_th]:bg-white/5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-white',
+  '[&_td]:border [&_td]:border-white/10 [&_td]:px-3 [&_td]:py-2',
+].join(' ')
+
+export default descriptionStyles

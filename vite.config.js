@@ -9,9 +9,17 @@ export default defineConfig({
     exclude: ['@phosphor-icons/react'],
   },
   server: {
-  watch: {
-    usePolling: true,
+    watch: {
+      usePolling: true,
+    },
+    // Avoid CORS and the backend self-signed certificate in development.
+    // Production must set VITE_API_URL to the backend origin instead.
+    proxy: {
+      '/api': {
+        target: 'https://127.0.0.1:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
-  
-},
 })

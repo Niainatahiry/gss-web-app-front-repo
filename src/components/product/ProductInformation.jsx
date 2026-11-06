@@ -1,12 +1,50 @@
+import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingCartPlus, Heart, Star } from 'lucide-react'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
+import Select from '../ui/Select'
+import ProductMetaBar from './ProductMetaBar'
+import { formatAriary } from '../../utils/formatPrice'
 
-function ProductInformation() {
+function formatEditionName(value) {
+  if (!value) return null
+  if (value === 'GOTY') return value
 
-  // Temporary static product data.
-  // Later, this can be replaced with data coming from the API.
-  const product = {
+  const lower = value.toLowerCase()
+  return lower.charAt(0).toUpperCase() + lower.slice(1)
+}
+
+function editionLabel(edition) {
+  const name = formatEditionName(edition?.edition)
+
+  if (name) return `${name} Edition`
+
+  return edition?.contentType ?? 'Édition'
+}
+
+function formatReleaseDate(value) {
+  if (!value) return null
+
+  const date = new Date(`${value}T00:00:00`)
+
+  if (Number.isNaN(date.getTime())) return value
+
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
+
+function joinList(value) {
+  return Array.isArray(value) ? value.join(', ') : ''
+}
+
+function ProductInformation({ item, editions = [] }) {
+  const navigate = useNavigate()
+
+  // Temporary static data for the fields not wired to the API yet.
+  const fallback = {
     name: 'Forza Horizon 6 Xbox Series X|S / PC CD Key',
 
     rating: 4,
@@ -17,9 +55,56 @@ function ProductInformation() {
     publishers: 'Xbox Games Studio',
     genres: 'Course automobile, Simulation, Sport',
 
-    originalPrice: '195.000 AR',
-    price: '195.000 AR',
-    discount: '-37%',
+    platform: 'Steam',
+    platformLogo: null,
+    deliveryType: 'KEY',
+  }
+
+  // Name, price, discount and metadata now come from GET /api/catalog/{id}.
+  const currency = item?.currency ?? 'MGA'
+  const sourceProduct = item?.sourceProduct
+  const product = {
+    ...fallback,
+    name: item?.name ?? fallback.name,
+    releaseDate: item
+      ? formatReleaseDate(item.releaseDate) ?? '—'
+      : fallback.releaseDate,
+    developers: item
+      ? joinList(sourceProduct?.developers) || '—'
+      : fallback.developers,
+    publishers: item
+      ? joinList(sourceProduct?.publishers) || '—'
+      : fallback.publishers,
+    genres: item ? joinList(item.genres) || '—' : fallback.genres,
+
+    platform: item
+      ? item.platform?.label ?? item.platformCode ?? '—'
+      : fallback.platform,
+    platformLogo: item ? item.platform?.logoUrl ?? null : fallback.platformLogo,
+    deliveryType: item?.deliveryType ?? fallback.deliveryType,
+
+    originalPrice:
+      item?.originalPrice != null
+        ? `${formatAriary(item.originalPrice)} ${currency}`
+        : null,
+    price:
+      item?.price != null ? `${formatAriary(item.price)} ${currency}` : null,
+    discount:
+      item?.discount != null && item.discount > 0
+        ? `-${item.discount}%`
+        : null,
+  }
+
+  const editionOptions = editions.map((edition) => ({
+    id: String(edition.id),
+    label: editionLabel(edition),
+  }))
+  const selectedEditionId = item?.id != null ? String(item.id) : undefined
+
+  const handleEditionChange = (nextId) => {
+    const nextEdition = editions.find((edition) => String(edition.id) === nextId)
+
+    if (nextEdition?.url) navigate(nextEdition.url)
   }
 
   return (
@@ -38,6 +123,40 @@ function ProductInformation() {
       ">
         {product.name}
       </h1>
+
+
+      {/* =========================
+          PLATFORM / TYPE / STOCK
+      ========================== */}
+      <ProductMetaBar
+        className="mt-3"
+        platform={product.platform}
+        platformLogo={product.platformLogo}
+        deliveryType={product.deliveryType}
+      />
+
+      {editionOptions.length > 0 && (
+        <div className="mt-3">
+          <Select
+            aria-label="Choisir une édition"
+            value={selectedEditionId}
+            onValueChange={handleEditionChange}
+            options={editionOptions}
+            size="md"
+            variant="outline"
+            className="w-full"
+          />
+        </div>
+      )}
+
+      {item?.contentType !== 'GAME' && item?.familyUrl && (
+        <Link
+          to={item.familyUrl}
+          className="mt-3 inline-block font-body text-sm text-secondary-100 hover:underline"
+        >
+          Voir le jeu de base
+        </Link>
+      )}
 
 
       {/* =========================
@@ -122,30 +241,34 @@ function ProductInformation() {
       <div className="flex items-end gap-4 mt-8 justify-between">
 
         {/* Discount */}
-        <span className="
-          shrink-0
-          px-6
-          py-3
-          rounded-sm
-          bg-secondary
-          text-tertiary-500
-          text-xl
-          font-bold
-        ">
-          {product.discount}
-        </span>
+        {product.discount && (
+          <span className="
+            shrink-0
+            px-6
+            py-3
+            rounded-sm
+            bg-secondary
+            text-tertiary-500
+            text-xl
+            font-bold
+          ">
+            {product.discount}
+          </span>
+        )}
 
 
         {/* Prices */}
-        <div className="flex flex-col">
+        <div className="flex flex-col ml-auto">
 
-          <span className="
-            text-sm
-            text-primary-100/40
-            line-through
-          ">
-            {product.originalPrice}
-          </span>
+          {product.originalPrice && (
+            <span className="
+              text-sm
+              text-primary-100/40
+              line-through
+            ">
+              {product.originalPrice}
+            </span>
+          )}
 
           <span className="
             text-3xl
@@ -154,7 +277,7 @@ function ProductInformation() {
             leading-none
             mt-1
           ">
-            {product.price}
+            {product.price ?? 'Indisponible'}
           </span>
 
         </div>

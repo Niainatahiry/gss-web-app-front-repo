@@ -1,8 +1,10 @@
 import ProductInfoPanel from './ProductInfoPanel'
 import Card from './Card'
+import ImageWithSkeleton from './ImageWithSkeleton'
 
 function ProductCard({
   imageUrl,
+  thumbnailUrl,
   productName,
   discount,
   originalPrice,
@@ -16,22 +18,32 @@ function ProductCard({
       radius="sm"
       className="@container relative w-full aspect-2/3 overflow-hidden group"
     >
-      {/* Background Image */}
-      <img
-        src={imageUrl}
-        alt={productName}
-        className="absolute inset-0 w-full h-full object-cover transition-[filter] duration-300 group-hover:brightness-110"
-      />
+      {/* Zone image — 60% de la hauteur, en haut. Les visuels Kinguin sont
+          en paysage (1024x896), donc on ne les force plus à remplir tout le
+          portrait : le panneau prix occupe le bas. */}
+      <div className="absolute inset-x-0 top-0 h-[60%] overflow-hidden">
+        <ImageWithSkeleton
+          src={thumbnailUrl ?? imageUrl}
+          alt={productName}
+          containerClassName="h-full w-full"
+          className="transition-[opacity,filter] duration-300 group-hover:brightness-110"
+        />
 
-      {/* Glass shine — sweeps across the artwork on hover, stays under the panel */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 translate-x-[-250%] bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[250%] motion-reduce:transition-none"
-      />
+        {/* Glass shine — sweeps across the artwork on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 translate-x-[-250%] bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[250%] motion-reduce:transition-none"
+        />
 
-      {/* Description Panel */}
-      <div className="absolute bottom-0 left-0 right-0">
+        {/* Fondu vers le bas pour raccorder l'image au reste de la carte */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-primary-700/70 to-transparent" />
+      </div>
+
+      {/* Description Panel — hauteur fixe de 40% de la carte : le titre est
+          ancré en haut, la ligne prix reste en bas. */}
+      <div className="absolute inset-x-0 bottom-0 h-[40%]">
         <ProductInfoPanel
+          fill
           productName={productName}
           discount={discount}
           originalPrice={originalPrice}

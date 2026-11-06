@@ -1,30 +1,26 @@
-import { Outlet, useNavigate } from 'react-router-dom';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import AdminHeader from '../../components/admin/AdminHeader';
-// import './AdminLayout.css';
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import AdminSidebar from '../../components/admin/AdminSidebar'
+import AdminHeader from '../../components/admin/AdminHeader'
+import { isAuthenticated } from '../../services/auth'
 
 function AdminLayout() {
-  const navigate = useNavigate();
+  const location = useLocation()
 
-  // Check if user is admin (implement your auth logic)
-  const isAdmin = true; // Replace with actual auth check
-
-  if (!isAdmin) {
-    navigate('/');
-    return null;
+  if (!isAuthenticated()) {
+    return <Navigate to="/admin/login" replace state={{ from: location }} />
   }
 
   return (
-    <div className="admin-container">
+    <div className="flex min-h-screen bg-primary-700 text-white">
       <AdminSidebar />
-      <div className="admin-main">
+      <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader />
-        <main className="admin-content">
-          <Outlet /> {/* This renders the nested routes */}
+        <main className="flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+          <Outlet />
         </main>
       </div>
     </div>
-  );
+  )
 }
 
-export default AdminLayout;
+export default AdminLayout

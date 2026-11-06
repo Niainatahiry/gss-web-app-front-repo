@@ -1,22 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { cn } from '../../lib/cn'
-import { formatAriary } from '../../utils/formatPrice'
-import { DISCOUNT_RANGES } from './searchConfig'
-
-function countBy(items, getKey) {
-  return items.reduce((counts, item) => {
-    const key = getKey(item)
-    counts[key] = (counts[key] ?? 0) + 1
-    return counts
-  }, {})
-}
-
-function sortEntries(counts) {
-  return Object.entries(counts).sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')
-  )
-}
 
 function FilterSection({ title, children }) {
   const [open, setOpen] = useState(true)
@@ -60,32 +44,13 @@ function CheckboxRow({ label, count, checked, onChange }) {
 }
 
 function SearchFilters({
-  products,
-  filters,
-  maxPrice,
-  priceMax,
-  onToggle,
-  onPriceChange,
+  facets,
+  selectedPlatforms = [],
+  onTogglePlatform,
   onReset,
   onClose,
   className,
 }) {
-  const genres = useMemo(
-    () => sortEntries(countBy(products, (product) => product.genre)),
-    [products]
-  )
-  const launchers = useMemo(
-    () => sortEntries(countBy(products, (product) => product.launcher)),
-    [products]
-  )
-  const platforms = useMemo(
-    () =>
-      sortEntries(
-        countBy(products.flatMap((product) => product.platforms), (platform) => platform)
-      ),
-    [products]
-  )
-
   return (
     <div className={cn('rounded-card bg-primary-600/40 p-4 ring-1 ring-white/10', className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -113,73 +78,20 @@ function SearchFilters({
         </div>
       </div>
 
-      <FilterSection title="Prix">
-        <div className="mb-2 flex items-center justify-between font-body text-xs text-white/40">
-          <span>0 Ar</span>
-          <span className="font-semibold text-white/80">{formatAriary(priceMax)} Ar</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={maxPrice}
-          step={10000}
-          value={priceMax}
-          onChange={(event) => onPriceChange(Number(event.target.value))}
-          aria-label="Prix maximum"
-          className="w-full cursor-pointer accent-secondary"
-        />
-      </FilterSection>
-
-      <FilterSection title="Réduction">
-        {DISCOUNT_RANGES.map((range) => (
-          <CheckboxRow
-            key={range.id}
-            label={range.label}
-            count={
-              products.filter(
-                (product) => product.discount >= range.min && product.discount <= range.max
-              ).length
-            }
-            checked={filters.discounts.includes(range.id)}
-            onChange={() => onToggle('discounts', range.id)}
-          />
-        ))}
-      </FilterSection>
-
-      <FilterSection title="Genre">
-        {genres.map(([genre, count]) => (
-          <CheckboxRow
-            key={genre}
-            label={genre}
-            count={count}
-            checked={filters.genres.includes(genre)}
-            onChange={() => onToggle('genres', genre)}
-          />
-        ))}
-    </FilterSection>
-
-      <FilterSection title="Boutique">
-        {launchers.map(([launcher, count]) => (
-          <CheckboxRow
-            key={launcher}
-            label={launcher}
-            count={count}
-            checked={filters.launchers.includes(launcher)}
-            onChange={() => onToggle('launchers', launcher)}
-          />
-        ))}
-      </FilterSection>
-
       <FilterSection title="Plateforme">
-        {platforms.map(([platform, count]) => (
-          <CheckboxRow
-            key={platform}
-            label={platform}
-            count={count}
-            checked={filters.platforms.includes(platform)}
-            onChange={() => onToggle('platforms', platform)}
-          />
-        ))}
+        {facets.platforms.length === 0 ? (
+          <p className="font-body text-sm text-white/40">Chargement…</p>
+        ) : (
+          facets.platforms.map((platform) => (
+            <CheckboxRow
+              key={platform.value}
+              label={platform.label ?? platform.value}
+              count={platform.count}
+              checked={selectedPlatforms.includes(platform.value)}
+              onChange={() => onTogglePlatform(platform.value)}
+            />
+          ))
+        )}
       </FilterSection>
     </div>
   )

@@ -1,31 +1,27 @@
-import React from 'react'
 import ProductMediaGallery from './ProductMediaGallery'
 import ProductInformation from './ProductInformation'
-  import promoBanner from '../../assets/images/promo-forza-banner.png'
 
-
-function ProductHero() {
-    
+function ProductHero({ item, editions = [], loading = false, children }) {
   return (
-    <>
-    
-        <section className="special-promo-banner pb-8">
-            <a 
-            href=""
-            className="group block w-full rounded-sm overflow-hidden cursor-pointer"
-            >
-                <img 
-                    src={promoBanner} 
-                    alt="promo-forza-banner"
-                    className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.02]"
-                />
-            </a>
-        </section>
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <ProductMediaGallery />
-            <ProductInformation />
-        </section>  
-    </>
+    // La bannière promotionnelle reviendra quand le lien entre un produit et
+    // une promotion spéciale sera exposé par l'API.
+    //
+    // Grille de la page : la galerie occupe les 9 colonnes de gauche, la fiche
+    // d'achat les 3 colonnes de droite. Le contenu secondaire (description,
+    // éditions, DLC, bundles) est placé sous la galerie, dans la même colonne
+    // de 9 — la colonne de droite reste libre pour un futur contenu.
+    <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <ProductMediaGallery
+        screenshots={item?.screenshots}
+        productName={item?.name}
+        loading={loading}
+      />
+      <ProductInformation item={item} editions={editions} />
+
+      {children ? (
+        <div className="min-w-0 lg:col-span-9">{children}</div>
+      ) : null}
+    </section>
   )
 }
 

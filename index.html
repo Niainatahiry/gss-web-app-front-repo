@@ -17,6 +17,11 @@
     <!-- Android / PWA -->
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0B0A1A" />
+
+    <!-- Product visuals are served from Kinguin's CDN: open the connection
+         early so the first image starts downloading sooner. -->
+    <link rel="preconnect" href="https://static.kinguin.net" crossorigin />
+    <link rel="dns-prefetch" href="https://static.kinguin.net" />
   </head>
   <body>
     <div id="root"></div>

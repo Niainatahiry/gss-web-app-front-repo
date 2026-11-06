@@ -12,6 +12,7 @@ import surface from './surfaces'
  *     onValueChange={setSort}
  *     options={SORT_OPTIONS}   // [{ id, label }]
  *     size="sm"                // sm | md
+ *     variant="surface"        // surface | outline
  *   />
  *
  * Radix gives: keyboard (↑/↓, Home/End, type-ahead, Esc, Tab), focus
@@ -32,10 +33,19 @@ const sizes = {
   md: 'h-11 pl-4 pr-3 text-sm',
 }
 
+const variants = {
+  surface:
+    surface +
+    ' data-[state=open]:bg-tertiary-300 data-[state=open]:ring-white/25 data-[state=open]:shadow-e2',
+  outline:
+    'border border-white/15 bg-transparent text-primary-100 ' +
+    'hover:border-white/25 hover:bg-white/5 ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ' +
+    'data-[state=open]:border-white/25 data-[state=open]:bg-white/5',
+}
+
 const trigger =
-  surface +
-  ' group inline-flex cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control ' +
-  'data-[state=open]:bg-tertiary-300 data-[state=open]:ring-white/25 data-[state=open]:shadow-e2 ' +
+  'group inline-flex min-w-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control ' +
   'data-[placeholder]:text-white/70 ' +
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
 
@@ -51,6 +61,7 @@ function Select({
   onValueChange,
   options = [],
   size = 'sm',
+  variant = 'surface',
   placeholder = 'Sélectionner…',
   className,
   disabled = false,
@@ -63,10 +74,13 @@ function Select({
       disabled={disabled}
     >
       <SelectPrimitive.Trigger
-        className={cn(trigger, sizes[size], className)}
+        className={cn(trigger, variants[variant], sizes[size], className)}
         {...props}
       >
-        <SelectPrimitive.Value placeholder={placeholder} />
+        <SelectPrimitive.Value
+          placeholder={placeholder}
+          className="min-w-0 flex-1 truncate text-left"
+        />
         <SelectPrimitive.Icon asChild>
           <ChevronDown
             size={16}

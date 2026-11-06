@@ -1,145 +1,182 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SearchX } from 'lucide-react'
 import ProductCard from '../../components/ui/ProductCard'
 import Button from '../../components/ui/Button'
 import SearchBar from '../../components/ui/SearchBar'
+import Pagination from '../../components/ui/Pagination'
 import SearchFilters from '../../components/search/SearchFilters'
 import SearchFiltersDrawer from '../../components/search/SearchFiltersDrawer'
 import SearchToolbar from '../../components/search/SearchToolbar'
-import { DISCOUNT_RANGES } from '../../components/search/searchConfig'
-import { products } from '../../data/products'
-import { formatAriary } from '../../utils/formatPrice'
+import { SORT_OPTIONS } from '../../components/search/searchConfig'
+import { fetchProductFacets, searchProducts } from '../../services/products'
 
-const MAX_PRICE = Math.max(...products.map((product) => product.salePrice))
+const PAGE_SIZE = 30
+const DEFAULT_SORT = 'createdAt:desc'
+const EMPTY_FACETS = { platforms: [], genres: [], price: { min: 0, max: 0 } }
 
-const EMPTY_FILTERS = {
-  genres: [],
-  launchers: [],
-  platforms: [],
-  discounts: [],
-}
+function parseSort(value) {
+  const [field, direction] = (value || DEFAULT_SORT).split(':')
+  const candidate = `${field}:${direction}`
 
-const SORT_COMPARATORS = {
-  priceAsc: (a, b) => a.salePrice - b.salePrice,
-  priceDesc: (a, b) => b.salePrice - a.salePrice,
-  discount: (a, b) => b.discount - a.discount,
-  name: (a, b) => a.productName.localeCompare(b.productName, 'fr'),
+  return SORT_OPTIONS.some((option) => option.id === candidate) ? candidate : DEFAULT_SORT
 }
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const query = searchParams.get('q')?.trim() ?? ''
+  const paramsKey = searchParams.toString()
 
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [priceMax, setPriceMax] = useState(MAX_PRICE)
-  const [sort, setSort] = useState('relevance')
+  const q = searchParams.get('q')?.trim() ?? ''
+  const platforms = searchParams.getAll('platform')
+  const sort = parseSort(searchParams.get('sort'))
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+
+  const [request, setRequest] = useState({
+    key: null,
+    products: [],
+    totalItems: 0,
+    error: false,
+  })
+  const [facets, setFacets] = useState(EMPTY_FACETS)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [retryToken, setRetryToken] = useState(0)
 
-  const queryResults = useMemo(() => {
-    const needle = query.toLowerCase()
-    if (!needle) return products
+  const { products, totalItems, error } = request
+  // The request key is only updated once the response arrives, so a changed
+  // URL immediately reads as "loading" without a synchronous setState.
+  const loading = request.key !== paramsKey
 
-    return products.filter((product) =>
-      [product.productName, product.genre, product.launcher]
-        .join(' ')
-        .toLowerCase()
-        .includes(needle)
-    )
-  }, [query])
+  // Fetch the product page. The URL is the single source of truth, so the
+  // effect listens to the whole query string (filters, sort and page).
+  useEffect(() => {
+    const controller = new AbortController()
+    const params = new URLSearchParams(paramsKey)
 
-  const results = useMemo(() => {
-    const selectedRanges = DISCOUNT_RANGES.filter((range) =>
-      filters.discounts.includes(range.id)
-    )
+    searchProducts({
+      q: params.get('q')?.trim() ?? '',
+      platforms: params.getAll('platform'),
+      page: Math.max(1, Number(params.get('page')) || 1),
+      sort: parseSort(params.get('sort')),
+      signal: controller.signal,
+    })
+      .then((result) => {
+        if (controller.signal.aborted) return
 
-    const filtered = queryResults.filter(
-      (product) =>
-        (filters.genres.length === 0 || filters.genres.includes(product.genre)) &&
-        (filters.launchers.length === 0 ||
-          filters.launchers.includes(product.launcher)) &&
-        (filters.platforms.length === 0 ||
-          product.platforms.some((platform) => filters.platforms.includes(platform))) &&
-        (selectedRanges.length === 0 ||
-          selectedRanges.some(
-            (range) => product.discount >= range.min && product.discount <= range.max
-          )) &&
-        product.salePrice <= priceMax
-    )
+        setRequest({
+          key: paramsKey,
+          products: result.products,
+          totalItems: result.totalItems,
+          error: false,
+        })
+      })
+      .catch((fetchError) => {
+        if (controller.signal.aborted) return
 
-    if (sort === 'relevance') return filtered
-    return [...filtered].sort(SORT_COMPARATORS[sort])
-  }, [queryResults, filters, priceMax, sort])
+        console.error(fetchError)
+        setRequest({ key: paramsKey, products: [], totalItems: 0, error: true })
+      })
 
-  const activeFilters = useMemo(() => {
-    const list = [
-      ...(query ? [{ key: 'query', label: `« ${query} »` }] : []),
-      ...filters.genres.map((genre) => ({ key: 'genres', value: genre, label: genre })),
-      ...filters.launchers.map((launcher) => ({
-        key: 'launchers',
-        value: launcher,
-        label: launcher,
-      })),
-      ...filters.platforms.map((platform) => ({
-        key: 'platforms',
-        value: platform,
-        label: platform,
-      })),
-      ...filters.discounts.map((id) => ({
-        key: 'discounts',
-        value: id,
-        label: DISCOUNT_RANGES.find((range) => range.id === id)?.label ?? id,
-      })),
-    ]
+    return () => controller.abort()
+  }, [paramsKey, retryToken])
 
-    if (priceMax < MAX_PRICE) {
-      list.push({ key: 'price', label: `≤ ${formatAriary(priceMax)} Ar` })
-    }
+  // Facets only depend on the catalogue, not on the current filters.
+  useEffect(() => {
+    const controller = new AbortController()
 
-    return list
-  }, [query, filters, priceMax])
+    fetchProductFacets({ signal: controller.signal })
+      .then((result) => setFacets(result))
+      .catch((fetchError) => {
+        if (!controller.signal.aborted) console.error(fetchError)
+      })
 
-  const toggleFilter = (facet, value) => {
-    setFilters((previous) => ({
-      ...previous,
-      [facet]: previous[facet].includes(value)
-        ? previous[facet].filter((item) => item !== value)
-        : [...previous[facet], value],
-    }))
-  }
+    return () => controller.abort()
+  }, [])
 
-  const resetFilters = () => {
-    setFilters(EMPTY_FILTERS)
-    setPriceMax(MAX_PRICE)
-  }
+  const updateParams = useCallback(
+    (mutate, { resetPage = true } = {}) => {
+      const next = new URLSearchParams(searchParams)
+      mutate(next)
+      if (resetPage) next.delete('page')
+      setSearchParams(next)
+    },
+    [searchParams, setSearchParams]
+  )
 
-  // Refine the keyword without touching the local facets/sort state.
+  // Refine the keyword without touching the selected facets or the sort order.
   const submitSearch = (event) => {
     event.preventDefault()
 
     const next = new FormData(event.currentTarget).get('q')?.toString().trim() ?? ''
-    const params = new URLSearchParams(searchParams)
 
-    if (next) {
-      params.set('q', next)
-    } else {
-      params.delete('q')
-    }
-
-    setSearchParams(params)
+    updateParams((params) => {
+      if (next) {
+        params.set('q', next)
+      } else {
+        params.delete('q')
+      }
+    })
   }
 
   const clearQuery = () => {
-    const params = new URLSearchParams(searchParams)
-    params.delete('q')
-    setSearchParams(params, { replace: true })
+    updateParams((params) => params.delete('q'))
   }
 
-  // "Tout effacer" next to the filter chips: clears every chip (keyword,
-  // facets, price) but keeps the chosen sort order — sorting is not a chip.
+  const togglePlatform = (platform) => {
+    updateParams((params) => {
+      const selected = params.getAll('platform')
+      const next = selected.includes(platform)
+        ? selected.filter((value) => value !== platform)
+        : [...selected, platform]
+
+      params.delete('platform')
+      next.forEach((value) => params.append('platform', value))
+    })
+  }
+
+  const changeSort = (value) => {
+    updateParams((params) => params.set('sort', parseSort(value)))
+  }
+
+  const changePage = (value) => {
+    const next = Math.max(1, value)
+
+    updateParams(
+      (params) => {
+        if (next === 1) {
+          params.delete('page')
+        } else {
+          params.set('page', String(next))
+        }
+      },
+      { resetPage: false }
+    )
+  }
+
+  const resetFilters = () => {
+    updateParams((params) => {
+      params.delete('platform')
+    })
+  }
+
+  // "Tout effacer" next to the filter chips: clears every chip (keyword and
+  // facets) but keeps the chosen sort order — sorting is not a chip.
   const clearAllFilters = () => {
-    resetFilters()
-    clearQuery()
+    updateParams((params) => {
+      params.delete('q')
+      params.delete('platform')
+    })
+  }
+
+  const resetAll = () => {
+    updateParams(
+      (params) => {
+        params.delete('q')
+        params.delete('platform')
+        params.delete('page')
+        params.set('sort', DEFAULT_SORT)
+      },
+      { resetPage: false }
+    )
   }
 
   const removeFilter = (filter) => {
@@ -148,21 +185,34 @@ function SearchPage() {
       return
     }
 
-    if (filter.key === 'price') {
-      setPriceMax(MAX_PRICE)
+    if (filter.key === 'platform') {
+      togglePlatform(filter.value)
       return
     }
 
-    toggleFilter(filter.key, filter.value)
   }
 
-  const resetAll = () => {
-    resetFilters()
-    setSort('relevance')
-    clearQuery()
+  const retry = () => {
+    setRequest((previous) => ({ ...previous, key: null, error: false }))
+    setRetryToken((value) => value + 1)
   }
 
-  const closeFilters = useCallback(() => setFiltersOpen(false), [])
+  const closeFilters = () => setFiltersOpen(false)
+
+  const platformLabel = (platformCode) =>
+    facets.platforms.find((platform) => String(platform.value) === String(platformCode))?.label ??
+    platformCode
+
+  const activeFilters = [
+    ...(q ? [{ key: 'query', label: `« ${q} »` }] : []),
+    ...platforms.map((platform) => ({
+      key: 'platform',
+      value: platform,
+      label: platformLabel(platform),
+    })),
+  ]
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 md:px-8 lg:px-10 xl:px-0">
@@ -179,27 +229,27 @@ function SearchPage() {
 
       <header className="mb-6 md:mb-8">
         <h1 className="font-heading text-3xl sm:text-3xl md:text-5xl text-white/80">
-          {query ? 'Résultats de recherche' : 'Tous les produits'}
+          {q ? 'Résultats de recherche' : 'Tous les produits'}
         </h1>
         <p aria-live="polite" className="mt-1 font-body text-sm text-white/50">
-          {query ? (
+          {q ? (
             <>
-              Pour « <span className="text-white/80">{query}</span> » ·{' '}
+              Pour « <span className="text-white/80">{q}</span> » ·{' '}
             </>
           ) : null}
-          {results.length} produit{results.length > 1 ? 's' : ''} affiché
-          {results.length > 1 ? 's' : ''}
+          {error
+            ? 'Produits indisponibles'
+            : loading
+              ? 'Chargement…'
+              : `${totalItems} produit${totalItems > 1 ? 's' : ''}`}
         </p>
       </header>
 
       <SearchFiltersDrawer open={filtersOpen} onClose={closeFilters}>
         <SearchFilters
-          products={queryResults}
-          filters={filters}
-          maxPrice={MAX_PRICE}
-          priceMax={priceMax}
-          onToggle={toggleFilter}
-          onPriceChange={setPriceMax}
+          facets={facets}
+          selectedPlatforms={platforms}
+          onTogglePlatform={togglePlatform}
           onReset={resetFilters}
           onClose={closeFilters}
           className="rounded-none bg-transparent p-0 ring-0"
@@ -208,8 +258,8 @@ function SearchPage() {
 
       <div className="mb-4 lg:hidden">
         <SearchBar
-          key={query}
-          defaultValue={query}
+          key={q}
+          defaultValue={q}
           size="md"
           tone="surface"
           onSubmit={submitSearch}
@@ -217,9 +267,9 @@ function SearchPage() {
       </div>
 
       <SearchToolbar
-        count={results.length}
+        count={totalItems}
         sort={sort}
-        onSortChange={setSort}
+        onSortChange={changeSort}
         activeFilters={activeFilters}
         onRemoveFilter={removeFilter}
         onReset={clearAllFilters}
@@ -227,12 +277,37 @@ function SearchPage() {
         filtersOpen={filtersOpen}
       />
 
-      {results.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-          {results.map((product) => (
-            <ProductCard key={product.id} {...product} />
-          ))}
+      {loading ? (
+        <div className="flex items-center justify-center py-20 font-body text-white/50">
+          Chargement des produits…
         </div>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center gap-6 py-20 text-center">
+          <div className="max-w-md">
+            <p className="font-body text-2xl font-semibold text-white/90">
+              Impossible de charger les produits
+            </p>
+            <p className="mt-2 font-body text-base text-white/50">
+              Vérifie que l’API est accessible, puis réessaie.
+            </p>
+          </div>
+
+          <Button variant="outline" onClick={retry}>
+            Réessayer
+          </Button>
+        </div>
+      ) : products.length > 0 ? (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            {products.map((product) => (
+              <Link key={product.id} to={product.url ?? `/product/${product.slug ?? product.id}`}>
+                <ProductCard {...product} />
+              </Link>
+            ))}
+          </div>
+
+          <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+        </>
       ) : (
         <div className="flex flex-col items-center justify-center gap-6 py-20 text-center">
           <SearchX size={72} strokeWidth={1.5} aria-hidden="true" className="text-white/20" />
@@ -240,7 +315,7 @@ function SearchPage() {
           <div className="max-w-md">
             <p className="font-body text-2xl font-semibold text-white/90">Aucun résultat</p>
             <p className="mt-2 font-body text-base text-white/50">
-              {query
+              {q
                 ? 'Essayez avec d’autres mots-clés ou retirez des filtres.'
                 : 'Aucun produit ne correspond aux filtres sélectionnés.'}
             </p>
