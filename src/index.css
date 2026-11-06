@@ -355,6 +355,32 @@ html body[data-scroll-locked] {
   }
 }
 
+/* ── Footer marquee — two identical tracks translated by exactly half ──
+   The track contains the same group twice, so a -50% shift lands the second
+   copy where the first started: the loop has no visible seam. */
+@keyframes footer-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.footer-marquee {
+  animation: footer-marquee 38s linear infinite;
+}
+
+.footer-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-marquee {
+    animation: none;
+  }
+}
+
 /* ── Select (Radix) — panel entrance ── */
 @keyframes select-in {
   from {
