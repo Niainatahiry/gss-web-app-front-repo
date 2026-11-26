@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import logoSrc from '../../assets/logos/gss-logo-with-white-text.png'
 import logoMobile from '../../assets/logos/gss-logo-transparent-for-dark-background.png'
 import ShoppingCart from '../ui/ShoppingCart'
@@ -7,7 +7,9 @@ import { Search, Menu, X, User } from 'lucide-react'
 import BrowseDropdown from '../ui/BrowseDropdown'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
+import NavItem from '../ui/NavItem'
 import SearchBar from '../ui/SearchBar'
+import TopUpDropdown from '../ui/TopUpDropdown'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { pauseHeroAutoplay, resumeHeroAutoplay } from '../../utils/heroAutoplay'
 import { cn } from '../../lib/cn'
@@ -17,6 +19,7 @@ function Header() {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isBrowseOpen, setIsBrowseOpen] = useState(false)
+  const [isTopUpOpen, setIsTopUpOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const searchToggleRef = useRef(null)
   const navigate = useNavigate()
@@ -35,7 +38,19 @@ function Header() {
     return () => window.removeEventListener('scroll', updateIsAtTop)
   }, [pathname])
 
-  const hasOpenPanel = isBrowseOpen || isNavMenuOpen || isSearchOpen
+  /* Only one desktop panel may be open at a time; both are anchored under the
+     nav row and would otherwise overlap. */
+  const handleBrowseOpenChange = useCallback((open) => {
+    setIsBrowseOpen(open)
+    if (open) setIsTopUpOpen(false)
+  }, [])
+
+  const handleTopUpOpenChange = useCallback((open) => {
+    setIsTopUpOpen(open)
+    if (open) setIsBrowseOpen(false)
+  }, [])
+
+  const hasOpenPanel = isBrowseOpen || isTopUpOpen || isNavMenuOpen || isSearchOpen
   const isTransparent = isHomePage && isAtTop && !hasOpenPanel
 
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -67,10 +82,18 @@ function Header() {
     searchToggleRef.current?.focus()
   }
 
-  const navLinks = [
-    { label: 'Accueil', href: '#' },
+  /* Desktop navigation leaves "Accueil" to the logo and opens "Top up" as a
+     dropdown; the mobile menu lists both as plain entries. Shared labels come
+     from one list so the two rows cannot drift apart. */
+  const primaryNavLinks = [
     { label: 'Recommandations', href: '#' },
     { label: 'Genres', href: '#' },
+  ]
+
+  const mobileNavLinks = [
+    { label: 'Accueil', href: '#' },
+    { label: 'Top up', href: '#' },
+    ...primaryNavLinks,
   ]
 
   return (
@@ -258,21 +281,15 @@ function Header() {
     isTransparent ? 'border-transparent' : 'border-primary-100/5'
   )}>
 
-    <BrowseDropdown isOpen={isBrowseOpen} onOpenChange={setIsBrowseOpen} />
+    <BrowseDropdown isOpen={isBrowseOpen} onOpenChange={handleBrowseOpenChange} />
 
-    <a
-      href="#"
-      className="text-base font-medium text-white/90 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
-    >
-      Recommandations
-    </a>
+    <TopUpDropdown isOpen={isTopUpOpen} onOpenChange={handleTopUpOpenChange} />
 
-    <a
-      href="#"
-      className="text-base font-medium text-white/90 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
-    >
-      Genres
-    </a>
+    {primaryNavLinks.map((link) => (
+      <NavItem key={link.label} href={link.href}>
+        {link.label}
+      </NavItem>
+    ))}
 
   </nav>
 
@@ -285,15 +302,15 @@ function Header() {
 
         <nav className="flex flex-col gap-2">
 
-          {navLinks.map((link) => (
-            <a
+          {mobileNavLinks.map((link) => (
+            <NavItem
               key={link.label}
               href={link.href}
               onClick={() => setIsNavMenuOpen(false)}
-              className="text-lg font-medium text-white/90 hover:text-white/70 px-3 py-2 transition-colors rounded-control hover:bg-primary-600"
+              className="w-full justify-start px-3 text-lg"
             >
               {link.label}
-            </a>
+            </NavItem>
           ))}
 
         </nav>

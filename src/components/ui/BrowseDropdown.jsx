@@ -5,7 +5,7 @@ import PlaystationLogo from '../../assets/logos/consoleLogos/playstation.svg?rea
 import XboxLogo from '../../assets/logos/consoleLogos/Xbox_Logo.svg?react'
 import NintendoLogo from '../../assets/logos/consoleLogos/Nintendo_Switch_Logo.svg?react'
 import MiniGameCard from './MiniGameCard'
-import Button from './Button'
+import NavItem from './NavItem'
 
 
 function BrowseDropdown({ isOpen, onOpenChange }) {
@@ -79,11 +79,12 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
       className="relative flex items-center h-full"
       onMouseLeave={() => onOpenChange(false)}
     >
-      <Button
-        variant="ghost"
+      <NavItem
         onClick={toggleOpen}
         onMouseEnter={() => onOpenChange(true)}
-        className="px-4 py-2 text-base"
+        active={isOpen}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
       >
         Parcourir
         <ChevronDown 
@@ -91,7 +92,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
           strokeWidth={2}
           className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
         />
-      </Button>
+      </NavItem>
 
       {isOpen && (
         <div 
