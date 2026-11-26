@@ -7,12 +7,15 @@ import {
   Library,
   Monitor,
   ShieldAlert,
+  ShoppingCart,
 } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import logoMark from '../../assets/logos/gss-logo-no-border.png'
 
 const MENU = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Inbox fournisseur', path: '/admin/supplier-products', icon: Inbox },
+  { label: 'Commandes Kinguin', path: '/admin/kinguin-orders', icon: ShoppingCart },
   { label: 'Familles', path: '/admin/families', icon: Gamepad2 },
   { label: 'Fiches catalogue', path: '/admin/catalog', icon: Library },
   { label: 'Offres à traiter', path: '/admin/offer-issues', icon: AlertTriangle },
@@ -22,10 +25,11 @@ const MENU = [
 
 function AdminSidebar() {
   return (
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-primary-700/90 lg:flex">
-      <div className="flex h-16 items-center border-b border-white/10 px-5">
-        <NavLink to="/admin" className="font-heading text-3xl text-white/90">
-          GSS <span className="text-secondary-100">Admin</span>
+    <aside className="hidden w-64 shrink-0 flex-col border-r border-admin-border bg-white lg:flex">
+      <div className="flex h-16 items-center border-b border-admin-border px-5">
+        <NavLink to="/admin" className="flex items-center gap-2.5" aria-label="GSS Admin — Tableau de bord">
+          <img src={logoMark} alt="" className="h-8 w-auto" />
+          <span className="font-body text-lg font-semibold tracking-tight text-slate-900">Admin</span>
         </NavLink>
       </div>
 
@@ -41,8 +45,8 @@ function AdminSidebar() {
                 cn(
                   'flex items-center gap-3 rounded-control px-3 py-2.5 font-body text-sm transition-colors',
                   isActive
-                    ? 'bg-secondary/15 font-semibold text-secondary-100'
-                    : 'text-white/55 hover:bg-white/5 hover:text-white'
+                    ? 'bg-blue-50 font-semibold text-blue-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 )
               }
             >
@@ -53,7 +57,7 @@ function AdminSidebar() {
         })}
       </nav>
 
-      <div className="border-t border-white/10 p-4 font-body text-xs text-white/30">
+      <div className="border-t border-admin-border p-4 font-body text-xs text-slate-400">
         Données brutes + curation manuelle
       </div>
     </aside>

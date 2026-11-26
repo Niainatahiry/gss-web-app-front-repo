@@ -17,6 +17,10 @@ import { SPACING } from './layoutSpacing';
  * Routes without a `spacing` handle fall back to SPACING.header, so a new page
  * automatically clears the fixed header but only gets the footer gap when it
  * asks for it.
+ *
+ * The shell is a full-height column: `main` grows to fill the viewport so the
+ * footer stays pinned to the bottom of the screen even when the content is
+ * short (loading state, empty results, API error).
  */
 export default function UserLayout() {
   const matches = useMatches();
@@ -27,12 +31,14 @@ export default function UserLayout() {
   );
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      {spacing.top && <div className={spacing.top} />}
-      <Outlet />
-      {spacing.bottom && <div className={spacing.bottom} />}
+      <main className="flex-1">
+        {spacing.top && <div className={spacing.top} />}
+        <Outlet />
+        {spacing.bottom && <div className={spacing.bottom} />}
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

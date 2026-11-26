@@ -89,7 +89,7 @@ export default function CatalogPage() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Field label="Recherche">
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input value={filters.q} onChange={(event) => updateFilter('q', event.target.value)} className="pl-9" placeholder="Nom ou slug…" />
             </div>
           </Field>
@@ -127,7 +127,7 @@ export default function CatalogPage() {
       ) : (
         <Panel className="p-0">
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
                 <Th>Fiche</Th>
                 <Th>Famille</Th>
@@ -140,15 +140,15 @@ export default function CatalogPage() {
                 <Th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-200">
               {data.items.map((item) => (
-                <tr key={item.id} className="cursor-pointer transition-colors hover:bg-white/5" onClick={() => navigate(`/admin/catalog/${item.id}`)}>
+                <tr key={item.id} className="cursor-pointer transition-colors hover:bg-slate-50" onClick={() => navigate(`/admin/catalog/${item.id}`)}>
                   <Td>
                     <div className="flex items-center gap-3">
-                      <img src={item.imageUrl} alt="" className="h-11 w-11 rounded object-cover ring-1 ring-white/10" />
+                      <img src={item.imageUrl} alt="" className="h-11 w-11 rounded object-cover ring-1 ring-slate-200" />
                       <div className="min-w-0">
-                        <p className="max-w-md truncate font-semibold text-white/85">{item.name}</p>
-                        <p className="font-body text-xs text-white/35">
+                        <p className="max-w-md truncate font-semibold text-slate-900">{item.name}</p>
+                        <p className="font-body text-xs text-slate-500">
                           #{item.id} · {item.variantKey}
                           {item.isBase ? ' · base' : ''}
                         </p>
@@ -160,7 +160,7 @@ export default function CatalogPage() {
                       <Link
                         to={`/admin/families/${item.familyId}`}
                         onClick={(event) => event.stopPropagation()}
-                        className="font-body text-sm text-secondary-100 hover:underline"
+                        className="font-body text-sm text-blue-600 hover:underline"
                       >
                         {item.familyName}
                       </Link>
@@ -172,7 +172,7 @@ export default function CatalogPage() {
                     <div className="flex flex-wrap gap-1">
                       <Badge>{item.contentType}</Badge>
                       <Badge tone="accent">{item.deliveryType}</Badge>
-                      {item.edition && <Badge>{item.edition}</Badge>}
+                      {(item.editionName || item.edition) && <Badge>{item.editionName || item.edition}</Badge>}
                       {item.isBase && <Badge tone="success">Base</Badge>}
                     </div>
                   </Td>

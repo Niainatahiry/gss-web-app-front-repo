@@ -11,7 +11,7 @@ function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-primary-700 text-white">
+    <div className="admin-theme flex min-h-screen bg-admin-background text-admin-foreground">
       <AdminSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader />

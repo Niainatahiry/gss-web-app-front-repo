@@ -7,12 +7,19 @@ import UserAvatar from './UserAvatar'
 // Speech-bubble card: the bubble carries the review, the tail points down to
 // the author, which sits *outside* the surface. The avatar row is deliberately
 // detached so the card reads as someone actually speaking.
-function TestimonialCard({ data, index = 0 }) {
+//
+// `fluid` drops the fixed carousel width so the same card can fill a grid cell
+// (product page comments) without changing anything else about its design.
+function TestimonialCard({ data, index = 0, fluid = false }) {
   const { username, avatar, rating, testimonial, gameName } = data
 
   return (
     <article
-      className="group flex h-full w-[280px] shrink-0 snap-start flex-col sm:w-[320px] 2xl:w-[340px]"
+      className={
+        fluid
+          ? 'group flex h-full w-full flex-col'
+          : 'group flex h-full w-[280px] shrink-0 snap-start flex-col sm:w-[320px] 2xl:w-[340px]'
+      }
       aria-label={`Avis de ${username}`}
     >
 

@@ -5,13 +5,25 @@ import ImageWithSkeleton from './ImageWithSkeleton'
 function ProductCard({
   imageUrl,
   thumbnailUrl,
+  coverPortraitUrl,
+  coverSquareUrl,
   productName,
   discount,
   originalPrice,
   salePrice,
   currency,
-  launcherLogo
+  launcherLogo,
+  inStock = true,
+  infoSize = 'default',
+  useImageUrl = false
 }) {
+  // Par défaut on privilégie le cover éditorial (portrait puis carré), avec
+  // repli sur le visuel fournisseur. Les cartes de la fiche produit passent
+  // useImageUrl pour afficher directement l'imageUrl.
+  const imageSrc = useImageUrl
+    ? imageUrl || coverPortraitUrl || coverSquareUrl || thumbnailUrl
+    : coverPortraitUrl || coverSquareUrl || thumbnailUrl || imageUrl
+
   return (
     <Card
       interactive
@@ -20,10 +32,12 @@ function ProductCard({
     >
       {/* Zone image — 60% de la hauteur, en haut. Les visuels Kinguin sont
           en paysage (1024x896), donc on ne les force plus à remplir tout le
-          portrait : le panneau prix occupe le bas. */}
+          portrait : le panneau prix occupe le bas. Le cover éditorial n'est
+          prioritaire que par défaut ; avec useImageUrl, c'est l'imageUrl qui
+          est affichée en premier. */}
       <div className="absolute inset-x-0 top-0 h-[60%] overflow-hidden">
         <ImageWithSkeleton
-          src={thumbnailUrl ?? imageUrl}
+          src={imageSrc}
           alt={productName}
           containerClassName="h-full w-full"
           className="transition-[opacity,filter] duration-300 group-hover:brightness-110"
@@ -50,6 +64,8 @@ function ProductCard({
           salePrice={salePrice}
           currency={currency}
           launcherLogo={launcherLogo}
+          inStock={inStock}
+          size={infoSize}
         />
       </div>
     </Card>

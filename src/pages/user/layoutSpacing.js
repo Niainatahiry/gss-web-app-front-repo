@@ -21,4 +21,10 @@ export const SPACING = {
     top: HEADER_OFFSET,
     bottom: 'pb-16 sm:pb-32 lg:pb-68',
   },
+
+  /** Listing pages: header offset + a moderate gap above the footer. */
+  headerWithFooterGapCompact: {
+    top: HEADER_OFFSET,
+    bottom: 'pb-16 sm:pb-24 lg:pb-32',
+  },
 };

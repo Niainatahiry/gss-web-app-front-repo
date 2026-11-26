@@ -8,12 +8,29 @@ function ProductInfoPanel({
   salePrice,
   currency = 'AR',
   launcherLogo,
+  inStock = true,
   className = '',
-  fill = false
+  fill = false,
+  size = 'default'
 }) {
-  const hasPrice = salePrice !== null && salePrice !== undefined
-  const hasDiscount = discount !== null && discount !== undefined && discount > 0
-  const hasOriginalPrice = originalPrice !== null && originalPrice !== undefined
+  const isLarge = size === 'lg'
+
+  // Never advertise a price or a discount for something we cannot sell.
+  const available = inStock !== false
+  const hasPrice = available && salePrice !== null && salePrice !== undefined
+  const hasDiscount = available && discount !== null && discount !== undefined && discount > 0
+  const hasOriginalPrice = available && originalPrice !== null && originalPrice !== undefined
+
+  const titleSize = isLarge
+    ? 'text-base @min-[220px]:text-lg'
+    : 'text-xs @min-[190px]:text-base'
+  const originalSize = isLarge
+    ? 'text-sm @min-[220px]:text-base'
+    : 'text-xs @min-[190px]:text-sm'
+  const priceSize = isLarge ? 'text-base' : 'text-sm'
+  const badgeSize = isLarge ? 'text-sm' : 'text-xs'
+  const stockSize = isLarge ? 'text-sm' : 'text-xs'
+  const logoSize = isLarge ? 'w-6 h-6' : 'w-5 h-5'
 
   return (
     <div
@@ -27,14 +44,14 @@ function ProductInfoPanel({
         /* Fixed-height panel: title starts at the top and is clipped when
            it does not fit. The price row is pushed to the bottom below. */
         <div className="min-h-0 flex-1 overflow-hidden">
-          <h3 className="text-white font-semibold text-xs leading-[1.4] line-clamp-3 @min-[190px]:text-base">
+          <h3 className={cn('text-white font-semibold leading-[1.4] line-clamp-3', titleSize)}>
             {productName}
           </h3>
         </div>
       ) : (
         /* Legacy layout used by HeroGameCard. */
         <h3
-          className="text-white font-semibold text-xs leading-[1.4] line-clamp-3 mb-3 @min-[190px]:text-base"
+          className={cn('text-white font-semibold leading-[1.4] line-clamp-3 mb-3', titleSize)}
           style={{ height: 'calc(1.4em * 3)' }}
         >
           {productName}
@@ -52,7 +69,7 @@ function ProductInfoPanel({
         <div className="flex items-center gap-2">
           {/* Discount Badge */}
           {hasDiscount && (
-            <span className="bg-secondary-100 flex items-center h-full text-secondary-700 text-xs font-bold px-2.5 py-0.5 rounded shrink-0">
+            <span className={cn('bg-secondary-100 flex items-center h-full text-secondary-700 font-bold px-2.5 py-0.5 rounded shrink-0', badgeSize)}>
               -{discount}%
             </span>
           )}
@@ -60,16 +77,16 @@ function ProductInfoPanel({
           {/* Prices */}
           <div className="flex flex-col">
             {hasOriginalPrice && (
-              <span className="text-white/50 text-xs line-through whitespace-nowrap @min-[190px]:text-sm">
+              <span className={cn('text-white/50 line-through whitespace-nowrap', originalSize)}>
                 {formatAriary(originalPrice)}
               </span>
             )}
             {hasPrice ? (
-              <span className="text-white font-bold text-sm whitespace-nowrap @min-[190px]:text-sm">
+              <span className={cn('text-white font-bold whitespace-nowrap', priceSize)}>
                 {formatAriary(salePrice)}&nbsp;{currency}
               </span>
             ) : (
-              <span className="text-white/70 text-xs font-semibold whitespace-nowrap">
+              <span className={cn('text-white/70 font-semibold whitespace-nowrap', stockSize)}>
                 Rupture de stock
               </span>
             )}
@@ -82,7 +99,7 @@ function ProductInfoPanel({
             <img
               src={launcherLogo}
               alt="launcher"
-              className="w-5 h-5 object-contain shrink-0"
+              className={cn('object-contain shrink-0', logoSize)}
             />
           </div>
         )}

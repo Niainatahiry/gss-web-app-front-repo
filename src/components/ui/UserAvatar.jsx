@@ -23,7 +23,7 @@ function UserAvatar({
   if (!username) {
     return (
       <div className=" rounded-full bg-primary-600 flex items-center justify-center">
-        <User size={18} strokeWidth={2} className="text-primary-100" />
+        <User size={18} strokeWidth={2} className="text-white/90" />
         <span>se connecter</span>
       </div>
     )
@@ -36,11 +36,11 @@ function UserAvatar({
       {/* Nom — affiché seulement si showName = true */}
       {showUsername && (
         <div className="hidden sm:flex flex-col items-end leading-none">
-          <span className="font-display text-xs font-semibold text-primary-100">
+          <span className="font-display text-xs font-semibold text-white/90">
             {firstName}
           </span>
 
-          <span className="font-display text-[10px] font-medium text-primary-300 mt-0.5">
+          <span className="font-display text-[10px] font-medium text-white/60 mt-0.5">
             {lastName}
           </span>
         </div>

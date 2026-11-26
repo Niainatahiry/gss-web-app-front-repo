@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import Button from '../ui/Button'
 import { cn } from '../../lib/cn'
 import descriptionStyles from './descriptionStyles'
@@ -13,8 +12,9 @@ function stripVideoAutoplay(html) {
 }
 
 /**
- * Collapsed HTML/plain-text block with a bottom fade and a borderless
- * "Voir plus" toggle. Shared by the game description and the edition block.
+ * Collapsed HTML/plain-text block with a bottom fade and a full-width
+ * "Voir plus" strip that casts a shadow upward onto the faded text.
+ * Shared by the game description and the edition block.
  */
 function CollapsibleContent({
   html = null,
@@ -92,30 +92,34 @@ function CollapsibleContent({
         {!expanded && canExpand && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-tertiary-550 via-tertiary-550/80 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-tertiary-550 via-tertiary-550/80 to-transparent"
           />
         )}
       </div>
 
+      {/* Clip box for the strip's shadow: `-my-6` + `py-6` adds vertical
+          headroom (so the upward shadow and the focus ring stay visible)
+          without changing layout, while overflow-hidden cuts the shadow's
+          left/right bleed. pointer-events-none keeps the overlap from
+          blocking the text above. */}
       {canExpand && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-expanded={expanded}
-          aria-controls={contentId}
-          onClick={() => setExpanded((value) => !value)}
-          className="mt-1 h-auto px-0 text-sm text-white hover:bg-transparent hover:text-white/70"
-        >
-          {expanded ? 'Voir moins' : 'Voir plus'}
-          <ChevronDown
-            size={16}
+        <div className="pointer-events-none -my-6 overflow-hidden py-6">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            shape="none"
+            aria-expanded={expanded}
+            aria-controls={contentId}
+            onClick={() => setExpanded((value) => !value)}
             className={cn(
-              'transition-transform duration-200 ease-material',
-              expanded && 'rotate-180'
+              'collapse-strip-wash pointer-events-auto relative z-10 h-9 w-full px-0 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/[0.03]',
+              !expanded && 'shadow-up'
             )}
-          />
-        </Button>
+          >
+            {expanded ? 'Voir moins' : 'Voir plus'}
+          </Button>
+        </div>
       )}
     </>
   )

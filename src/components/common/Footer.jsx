@@ -3,12 +3,9 @@ import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowUp,
   ArrowUpRight,
-  HeartHandshake,
-  Plus,
-  ShieldCheck,
-  Zap,
 } from 'lucide-react'
-import logoSrc from '../../assets/logos/gss-logo-with-white-text.png'
+import markSrc from '../../assets/logos/gss-logo-transparent-for-dark-background.png'
+import { scrollToTop } from '../../utils/scrollToTop'
 
 const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61578280547049'
 
@@ -37,16 +34,8 @@ const ACCOUNT_LINKS = [
   { label: 'Mon panier', to: '/cart' },
 ]
 
-const MARQUEE_ITEMS = [
-  'Livraison instantanée',
-  'Clés vérifiées',
-  'Paiement sécurisé',
-  'Support local',
-  'Madagascar',
-]
-
 const linkClass =
-  'group inline-flex items-center gap-2 rounded-sm font-body text-sm text-primary-200/70 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700'
+  'group inline-flex items-center gap-2 rounded-sm font-body text-sm text-white/65 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700'
 
 const dashClass =
   'h-px w-0 bg-secondary transition-all duration-200 group-hover:w-3'
@@ -64,42 +53,12 @@ function FacebookIcon({ className }) {
   )
 }
 
-function Marquee() {
-  return (
-    <div
-      className="relative overflow-hidden border-b border-primary-700/10 bg-secondary text-primary-700"
-      aria-hidden="true"
-    >
-      <div className="footer-marquee flex w-max py-2.5">
-        {[0, 1].map((copy) => (
-          <div
-            key={copy}
-            className="flex shrink-0 items-center gap-6 pr-6 font-mono text-[10px] font-bold uppercase tracking-[0.24em]"
-          >
-            {MARQUEE_ITEMS.map((item) => (
-              <span key={`${copy}-${item}`} className="flex shrink-0 items-center gap-6">
-                {item}
-                <span className="text-primary-700/40">//</span>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function FooterColumn({ index, title, links }) {
+function FooterColumn({ title, links }) {
   return (
     <div>
-      <div className="flex items-baseline gap-2">
-        <span className="font-mono text-[10px] font-bold tracking-widest text-secondary">
-          {index}
-        </span>
-        <h3 className="font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-white">
-          {title}
-        </h3>
-      </div>
+      <h3 className="font-heading text-2xl uppercase leading-none tracking-[0.06em] text-white sm:whitespace-nowrap sm:text-3xl">
+        {title}
+      </h3>
 
       <ul className="mt-5 space-y-2.5">
         {links.map((link) => (
@@ -127,172 +86,6 @@ function FooterColumn({ index, title, links }) {
   )
 }
 
-function CornerBrackets() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-2">
-      <span className="absolute left-0 top-0 h-3 w-3 border-l border-t border-secondary/40" />
-      <span className="absolute right-0 top-0 h-3 w-3 border-r border-t border-secondary/40" />
-      <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-secondary/40" />
-      <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-secondary/40" />
-    </div>
-  )
-}
-
-function ServiceCard() {
-  return (
-    <aside
-      className="relative overflow-hidden rounded-card border border-white/12 bg-white/[0.045] p-5 shadow-e3 backdrop-blur-sm sm:p-6"
-      aria-label="Informations sur la boutique"
-    >
-      <CornerBrackets />
-
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-white/40">
-          GSS / Service
-        </p>
-        <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-white/40">
-          Mada
-        </span>
-      </div>
-
-      <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-white">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-secondary" />
-        </span>
-        Boutique en ligne
-        <span className="ml-auto font-mono text-[9px] tracking-widest text-secondary/80">
-          OUVERTE
-        </span>
-      </div>
-
-      <ul className="mt-5 space-y-4">
-        <li className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-secondary">
-            <Zap size={15} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-white/90">
-              Livraison instantanée
-            </span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-white/45">
-              Ta commande arrive par e-mail, sans attente.
-            </span>
-          </span>
-        </li>
-
-        <li className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-secondary">
-            <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-white/90">
-              Clés vérifiées
-            </span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-white/45">
-              Chaque offre est contrôlée avant publication.
-            </span>
-          </span>
-        </li>
-
-        <li className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-secondary">
-            <HeartHandshake size={15} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-white/90">
-              Support local
-            </span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-white/45">
-              Une vraie équipe, qui parle ta langue.
-            </span>
-          </span>
-        </li>
-      </ul>
-
-      <a
-        href={FACEBOOK_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 flex items-center justify-between gap-3 rounded-control border border-white/10 bg-white/[0.03] px-3.5 py-3 text-xs font-semibold text-white/80 transition-colors duration-200 hover:border-secondary/40 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-      >
-        Écrire à l'équipe
-        <ArrowUpRight size={15} strokeWidth={2.5} className="text-secondary" aria-hidden="true" />
-      </a>
-    </aside>
-  )
-}
-
-function SupportCard() {
-  return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-card border border-secondary/20 bg-secondary/[0.06] p-5 sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-secondary/10 blur-2xl"
-      />
-
-      <div className="relative">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-secondary/80">
-            Support / local
-          </p>
-          <HeartHandshake size={18} strokeWidth={2} className="text-secondary/70" aria-hidden="true" />
-        </div>
-
-        <h3 className="mt-4 font-heading text-3xl leading-none text-white">
-          Besoin d'un coup de main ?
-        </h3>
-        <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/55">
-          Une question sur une commande, une clé ou une activation ? L'équipe te répond depuis Madagascar.
-        </p>
-
-        <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
-          {[
-            {
-              question: 'Comment recevoir ma clé ?',
-              answer: 'Par e-mail, dès que le paiement est confirmé.',
-            },
-            {
-              question: 'Où activer mon jeu ?',
-              answer: 'Les instructions sont indiquées sur chaque fiche produit.',
-            },
-          ].map((item) => (
-            <details key={item.question} className="group py-2.5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-body text-xs font-semibold text-white/70 transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
-                {item.question}
-                <Plus
-                  size={12}
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                  className="shrink-0 text-secondary transition-transform duration-200 group-open:rotate-45"
-                />
-              </summary>
-              <p className="mt-1.5 text-xs leading-relaxed text-white/45">{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-
-      <div className="relative mt-4 space-y-2">
-        <a
-          href={FACEBOOK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between gap-3 rounded-control bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-700 transition-colors duration-200 hover:bg-secondary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
-        >
-          Nous écrire
-          <ArrowUpRight size={16} strokeWidth={2.5} aria-hidden="true" />
-        </a>
-
-        <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
-          <ShieldCheck size={12} strokeWidth={2} className="text-secondary/70" aria-hidden="true" />
-          Paiement sécurisé · Livraison numérique
-        </p>
-      </div>
-    </div>
-  )
-}
-
 function Footer() {
   const { hash } = useLocation()
 
@@ -308,17 +101,18 @@ function Footer() {
     return () => window.cancelAnimationFrame(frame)
   }, [hash])
 
-  const scrollToTop = () => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
-  }
-
   return (
     <footer
       aria-labelledby="footer-heading"
-      className="relative isolate overflow-hidden bg-primary-700 text-primary-100"
+      className="relative isolate overflow-hidden bg-primary-700/60 font-body text-white/90 backdrop-blur-xl"
     >
-      <Marquee />
+      {/* Large cropped brand mark peeking from the bottom-right corner. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -bottom-12 hidden w-[18rem] select-none min-[1800px]:block"
+      >
+        <img src={markSrc} alt="" className="h-auto w-full" />
+      </div>
 
       <div
         aria-hidden="true"
@@ -330,40 +124,21 @@ function Footer() {
       />
 
       <div className="relative mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-10">
-        {/* ── Editorial opener ─────────────────────────────────────────── */}
-        <div className="grid gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-16 lg:py-20 xl:gap-24">
-          <div>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-3 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700"
-              aria-label="GSS — Accueil"
-            >
-              <img src={logoSrc} alt="GSS" className="h-9 w-auto" />
-              <span aria-hidden="true" className="hidden h-4 w-px bg-white/15 sm:block" />
-              <span className="hidden font-mono text-[9px] uppercase leading-relaxed tracking-[0.24em] text-white/45 sm:block">
-                Jeux vidéo
-                <br />
-                Madagascar
-              </span>
-            </Link>
+        <h2 id="footer-heading" className="sr-only">Pied de page GSS</h2>
 
-            <p className="mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-secondary">
-              <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-secondary" />
-              GSS // Game sources
-            </p>
-
-            <h2
-              id="footer-heading"
-              className="mt-6 font-heading text-[clamp(3.6rem,9vw,7.75rem)] uppercase leading-[0.82] tracking-[0.01em]"
-            >
+        {/* ── Brand + directory ────────────────────────────────────────── */}
+        <div className="flex flex-col gap-10 pt-14 pb-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-20 lg:pb-12">
+          <div className="min-w-0 lg:max-w-[34rem]">
+            <h2 className="font-heading text-[clamp(2.75rem,4.6vw,4.5rem)] uppercase leading-[0.88] tracking-[0.01em]">
               Ton prochain
-              <span className="block">
-                <span className="text-secondary">jeu</span>{' '}
-                <span className="text-white/30">t'attend.</span>
-              </span>
+              <span className="block">jeu t'attend.</span>
             </h2>
 
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-primary-200/70 sm:text-base">
+            <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.26em] text-white/45">
+              Jeux vidéo · Madagascar
+            </p>
+
+            <p className="mt-6 text-sm leading-relaxed text-white/65 sm:text-base">
               Des clés et des comptes pour tes jeux préférés, livrés en quelques minutes.
               Une boutique pensée à Madagascar, pour jouer sans frontières.
             </p>
@@ -386,7 +161,7 @@ function Footer() {
                 href={FACEBOOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-control border border-white/15 px-6 font-body text-sm font-semibold text-primary-100 transition-colors duration-200 hover:border-white/30 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                className="inline-flex h-13 items-center justify-center gap-2 rounded-control border border-white/15 px-6 font-body text-sm font-semibold text-white/90 transition-colors duration-200 hover:border-white/30 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               >
                 <FacebookIcon className="h-4 w-4" />
                 Suivre la page
@@ -394,52 +169,10 @@ function Footer() {
             </div>
           </div>
 
-          <ServiceCard />
-        </div>
-
-        {/* ── Platforms ───────────────────────────────────────────────── */}
-        <div className="border-t border-white/10 py-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-3">
-              <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-white/35">
-                Plateformes
-              </p>
-              <span aria-hidden="true" className="h-px w-8 bg-white/10" />
-              <p className="font-body text-xs text-white/40">Choisis ton launcher</p>
-            </div>
-
-            <ul className="flex flex-wrap gap-2">
-              {PLATFORM_LINKS.map((platform) => (
-                <li key={platform.to}>
-                  <Link
-                    to={platform.to}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55 transition-colors duration-200 hover:border-secondary/40 hover:bg-secondary/5 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                  >
-                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-current opacity-60" />
-                    {platform.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* ── Directory ───────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 py-12 sm:grid-cols-3 lg:grid-cols-12 lg:gap-8 lg:py-14">
-          <div className="lg:col-span-3">
-            <FooterColumn index="01" title="Explorer" links={SHOP_LINKS} />
-          </div>
-
-          <div className="lg:col-span-3">
-            <FooterColumn index="02" title="Plateformes" links={PLATFORM_LINKS} />
-          </div>
-
-          <div className="lg:col-span-2">
-            <FooterColumn index="03" title="Mon compte" links={ACCOUNT_LINKS} />
-          </div>
-
-          <div className="col-span-2 sm:col-span-3 lg:col-span-4">
-            <SupportCard />
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:flex lg:flex-1 lg:justify-end lg:gap-x-16">
+            <FooterColumn title="Explorer" links={SHOP_LINKS} />
+            <FooterColumn title="Plateformes" links={PLATFORM_LINKS} />
+            <FooterColumn title="Mon compte" links={ACCOUNT_LINKS} />
           </div>
         </div>
 
@@ -488,8 +221,8 @@ function Footer() {
       </div>
 
       {/* Oversized wordmark — clipped by the footer, purely decorative. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 select-none overflow-hidden">
-        <p className="translate-y-[0.18em] whitespace-nowrap text-center font-heading text-[22vw] leading-[0.62] tracking-tight text-white/[0.025]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 select-none overflow-hidden">
+        <p className="translate-y-[0.18em] whitespace-nowrap text-center font-heading text-[22vw] leading-[0.62] tracking-tight text-white/[0.012]">
           GAMESSOURCES
         </p>
       </div>

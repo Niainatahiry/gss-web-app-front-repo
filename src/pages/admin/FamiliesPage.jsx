@@ -79,7 +79,7 @@ export default function FamiliesPage() {
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Recherche" className="md:col-span-2">
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input
                 value={filters.q}
                 onChange={(event) => updateFilter('q', event.target.value)}
@@ -110,7 +110,7 @@ export default function FamiliesPage() {
       ) : (
         <Panel className="p-0">
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
                 <Th>Famille</Th>
                 <Th>Plateforme</Th>
@@ -121,17 +121,17 @@ export default function FamiliesPage() {
                 <Th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-200">
               {data.items.map((family) => (
                 <tr
                   key={family.id}
-                  className="cursor-pointer transition-colors hover:bg-white/5"
+                  className="cursor-pointer transition-colors hover:bg-slate-50"
                   onClick={() => navigate(`/admin/families/${family.id}`)}
                 >
                   <Td>
                     <div className="min-w-0">
-                      <p className="max-w-md truncate font-semibold text-white/85">{family.name}</p>
-                      <p className="font-body text-xs text-white/35">#{family.id} · {family.slug}</p>
+                      <p className="max-w-md truncate font-semibold text-slate-900">{family.name}</p>
+                      <p className="font-body text-xs text-slate-500">#{family.id} · {family.slug}</p>
                     </div>
                   </Td>
                   <Td>

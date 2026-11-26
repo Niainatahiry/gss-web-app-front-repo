@@ -176,21 +176,21 @@ function Header() {
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-primary-100 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
                   >
                     Mon profil
                   </a>
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-primary-100 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
                   >
                     Mes achats
                   </a>
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-primary-100 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
                   >
                     Paramètres
                   </a>
@@ -262,14 +262,14 @@ function Header() {
 
     <a
       href="#"
-      className="text-base font-medium text-primary-100 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
+      className="text-base font-medium text-white/90 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
     >
       Recommandations
     </a>
 
     <a
       href="#"
-      className="text-base font-medium text-primary-100 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
+      className="text-base font-medium text-white/90 hover:text-secondary px-4 py-2 transition-colors rounded-control hover:bg-primary-600/50"
     >
       Genres
     </a>
@@ -290,7 +290,7 @@ function Header() {
               key={link.label}
               href={link.href}
               onClick={() => setIsNavMenuOpen(false)}
-              className="text-lg font-medium text-primary-100 hover:text-primary-100/80 px-3 py-2 transition-colors rounded-control hover:bg-primary-600"
+              className="text-lg font-medium text-white/90 hover:text-white/70 px-3 py-2 transition-colors rounded-control hover:bg-primary-600"
             >
               {link.label}
             </a>

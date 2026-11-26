@@ -136,7 +136,7 @@ function ProductMediaGallery({ screenshots, productName, loading = false }) {
   const placeholderClass = loading ? 'image-skeleton' : 'bg-primary-700/40'
 
   return (
-    <div className="lg:col-span-9">
+    <div className="min-w-0">
 
       {/* =========================
           MAIN MEDIA

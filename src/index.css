@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/admin.css";
 
 @theme {
 
@@ -61,6 +63,11 @@
   --shadow-e3: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 6px 16px -4px rgb(0 0 0 / 0.50);
   --shadow-e4: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 28px -8px rgb(0 0 0 / 0.55);
 
+  /* ── Collapse toggle — soft shadow cast UPWARD onto the faded text.
+     Negative Y offsets the shadow above the strip; the negative spread keeps
+     it tight to the edge instead of smearing up the copy. */
+  --shadow-up: 0 -10px 20px -10px rgb(0 0 0 / 0.55);
+
   /* ── Slab — the primary CTA's extruded base ──
      A copy of the button offset down-right and painted behind it. The copy
      keeps the control's border-radius, so the base hugs the rounded corners.
@@ -98,6 +105,20 @@
     rgb(217 216 15 / 0.22) 0%,
     rgb(217 216 15 / 0.07) 40%,
     transparent 66%
+  );
+}
+
+/* ── Collapse strip wash — light pooling at the centre of the "Voir plus"
+   bar. The gradient carries the whole fill on its own: close to the page
+   colour at both ends (2% white), brighter towards the middle (9%). Hover
+   brightness comes from the Button's ghost background-color underneath, so
+   the whole bar lifts while the centre stays the brightest point. */
+@utility collapse-strip-wash {
+  background-image: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.00) 0%,
+    rgb(255 255 255 / 0.05) 50%,
+    rgb(255 255 255 / 0.00) 100%
   );
 }
 
@@ -355,32 +376,6 @@ html body[data-scroll-locked] {
   }
 }
 
-/* ── Footer marquee — two identical tracks translated by exactly half ──
-   The track contains the same group twice, so a -50% shift lands the second
-   copy where the first started: the loop has no visible seam. */
-@keyframes footer-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.footer-marquee {
-  animation: footer-marquee 38s linear infinite;
-}
-
-.footer-marquee:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-marquee {
-    animation: none;
-  }
-}
-
 /* ── Select (Radix) — panel entrance ── */
 @keyframes select-in {
   from {
@@ -432,6 +427,27 @@ html body[data-scroll-locked] {
 
 @media (prefers-reduced-motion: reduce) {
   .image-skeleton::after {
+    animation: none;
+  }
+}
+
+/* ── Product grid — progressive fill ──
+   Real cards rise in one after another (see `product-card-enter`), while the
+   leftover placeholders are removed cell by cell from the component. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.product-card-enter {
+  animation: card-in 280ms var(--ease-material) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-enter {
     animation: none;
   }
 }

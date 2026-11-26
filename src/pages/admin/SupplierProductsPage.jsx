@@ -8,9 +8,12 @@ import {
   getSupplierProduct,
   getSupplierProducts,
   getSupplierProductsMeta,
+  refreshSupplierProductOffers,
   updateSupplierProduct,
 } from '../../services/admin'
 import { REGION_OPTIONS, regionLabel } from '../../constants/regions'
+import CatalogImagesEditor from '../../components/admin/CatalogImagesEditor'
+import SteamPagePicker from '../../components/admin/SteamPagePicker'
 import {
   Badge,
   Button,
@@ -69,6 +72,7 @@ export default function SupplierProductsPage() {
   const [createForm, setCreateForm] = useState(null)
   const [families, setFamilies] = useState([])
   const [saving, setSaving] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
 
   const load = useCallback(async () => {
@@ -157,6 +161,38 @@ export default function SupplierProductsPage() {
     }
   }
 
+  async function refreshOffers({ updateCreateForm = false } = {}) {
+    if (!detail) return
+
+    setRefreshing(true)
+    try {
+      const updated = await refreshSupplierProductOffers(detail.id)
+      setDetail(updated)
+
+      if (updateCreateForm && createForm) {
+        const offers = updated.offers ?? []
+        const current = offers.find((offer) => String(offer.id) === String(createForm.primaryOfferId))
+        const preferred = current && current.status === 'ACTIVE' && Number(current.qty) > 0
+          ? current
+          : offers.find((offer) => offer.status === 'ACTIVE' && Number(offer.qty) > 0)
+
+        setCreateForm({
+          ...createForm,
+          primaryOfferId: preferred ? String(preferred.id) : '',
+        })
+      }
+
+      const refresh = updated.refresh ?? {}
+      window.alert(
+        `Offres rafraîchies depuis Kinguin : ${refresh.offers_created ?? 0} créée(s), ${refresh.offers_updated ?? 0} mise(s) à jour, ${refresh.offers_out_of_stock ?? 0} passée(s) en rupture.`
+      )
+    } catch (error) {
+      window.alert(error.response?.data?.message ?? 'Rafraîchissement depuis Kinguin impossible.')
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
   async function submitCreate() {
     if (!detail || !createForm) return
     setSaving(true)
@@ -167,10 +203,20 @@ export default function SupplierProductsPage() {
         name: createForm.name,
         regionCode: createForm.regionCode,
         imageUrl: createForm.imageUrl,
+        coverPortraitUrl: createForm.coverPortraitUrl || null,
+        coverLandscapeUrl: createForm.coverLandscapeUrl || null,
+        coverSquareUrl: createForm.coverSquareUrl || null,
         contentType: createForm.contentType,
         deliveryType: createForm.deliveryType,
         edition: createForm.edition || null,
+        editionName: createForm.edition === 'OTHER' ? (createForm.editionName || null) : null,
+        steamAppId: createForm.steamAppId || null,
         primaryOfferId: createForm.primaryOfferId || null,
+        referencePrice: String(createForm.referencePrice ?? '').trim() || null,
+        autoReferencePrice: !String(createForm.referencePrice ?? '').trim(),
+        // Only override the imported screenshots when the admin added some:
+        // the backend falls back to the supplier product / Steam captures.
+        ...(createForm.screenshots?.length ? { screenshots: createForm.screenshots } : {}),
       })
       setCreateOpen(false)
       navigate(`/admin/catalog/${created.id}`)
@@ -205,7 +251,7 @@ export default function SupplierProductsPage() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <Field label="Recherche" className="xl:col-span-2">
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input
                 value={filters.q}
                 onChange={(event) => updateFilter('q', event.target.value)}
@@ -266,8 +312,8 @@ export default function SupplierProductsPage() {
         </div>
 
         {selectedIds.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-control bg-secondary/10 px-3 py-2">
-            <span className="font-body text-sm text-secondary-100">{selectedIds.length} sélectionné(s)</span>
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-control bg-blue-50 px-3 py-2">
+            <span className="font-body text-sm text-blue-600">{selectedIds.length} sélectionné(s)</span>
             <Button variant="secondary" onClick={() => bulk('IGNORED')}>Ignorer</Button>
             <Button variant="secondary" onClick={() => bulk('IN_REVIEW')}>En revue</Button>
             <Button variant="secondary" onClick={() => bulk('CURATED')}>Curaté</Button>
@@ -286,7 +332,7 @@ export default function SupplierProductsPage() {
       ) : (
         <Panel className="p-0">
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
                 <Th className="w-10">
                   <input type="checkbox" checked={allSelected} onChange={toggleAll} className="h-4 w-4 accent-secondary" />
@@ -302,11 +348,11 @@ export default function SupplierProductsPage() {
                 <Th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-200">
               {data.items.map((item) => (
                 <tr
                   key={item.id}
-                  className="cursor-pointer transition-colors hover:bg-white/5"
+                  className="cursor-pointer transition-colors hover:bg-slate-50"
                   onClick={() => openDetail(item.id)}
                 >
                   <Td>
@@ -320,17 +366,17 @@ export default function SupplierProductsPage() {
                   </Td>
                   <Td>
                     <div className="flex items-center gap-3">
-                      <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover ring-1 ring-white/10" />
+                      <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover ring-1 ring-slate-200" />
                       <div className="min-w-0">
-                        <p className="max-w-md truncate font-semibold text-white/85">{item.name}</p>
-                        <p className="font-body text-xs text-white/35">#{item.id} · {item.supplierProductId}</p>
+                        <p className="max-w-md truncate font-semibold text-slate-900">{item.name}</p>
+                        <p className="font-body text-xs text-slate-500">#{item.id} · {item.supplierProductId}</p>
                       </div>
                     </div>
                   </Td>
                   <Td>{item.platform}</Td>
                   <Td>
-                    <p className="text-white/65">{item.regionLimitations || '—'}</p>
-                    <p className="font-body text-xs text-white/30">ID {item.regionId}</p>
+                    <p className="text-slate-600">{item.regionLimitations || '—'}</p>
+                    <p className="font-body text-xs text-slate-400">ID {item.regionId}</p>
                   </Td>
                   <Td>
                     <div className="flex flex-wrap gap-1">
@@ -394,6 +440,10 @@ export default function SupplierProductsPage() {
         footer={
           detail && form ? (
             <>
+              <Button variant="outline" onClick={() => refreshOffers()} disabled={refreshing}>
+                <RefreshCw size={16} />
+                {refreshing ? 'Rafraîchissement…' : 'Rafraîchir depuis Kinguin'}
+              </Button>
               {detail.catalogItem ? (
                 <Button variant="secondary" onClick={() => navigate(`/admin/catalog/${detail.catalogItem}`)}>
                   <ExternalLink size={16} />
@@ -409,10 +459,19 @@ export default function SupplierProductsPage() {
                       familyId: searchParams.get('family') ?? '',
                       regionCode: detail.regionSuggestion ?? '',
                       imageUrl: detail.imageUrl ?? '',
+                      coverPortraitUrl: '',
+                      coverLandscapeUrl: '',
+                      coverSquareUrl: '',
+                      screenshots: [],
                       contentType: detail.contentType ?? 'GAME',
                       deliveryType: detail.deliveryType ?? 'KEY',
                       edition: detail.edition ?? '',
-                      primaryOfferId: detail.offers?.find((offer) => offer.status === 'ACTIVE')?.id ?? '',
+                      editionName: '',
+                      steamAppId: null,
+                      referencePrice: '',
+                      primaryOfferId: detail.offers?.find((offer) => offer.status === 'ACTIVE' && Number(offer.qty) > 0)?.id
+                        ?? detail.offers?.find((offer) => offer.status === 'ACTIVE')?.id
+                        ?? '',
                     })
                     try {
                       const data = await getCatalogFamilies({ limit: 100 })
@@ -439,10 +498,10 @@ export default function SupplierProductsPage() {
         ) : detail && form ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-start gap-4">
-              <img src={detail.imageUrl} alt="" className="h-28 w-28 rounded-card object-cover ring-1 ring-white/10" />
+              <img src={detail.imageUrl} alt="" className="h-28 w-28 rounded-card object-cover ring-1 ring-slate-200" />
               <div className="min-w-0 flex-1">
-                <p className="font-body text-lg font-semibold text-white/90">{detail.name}</p>
-                <p className="mt-1 font-body text-sm text-white/40">
+                <p className="font-body text-lg font-semibold text-slate-900">{detail.name}</p>
+                <p className="mt-1 font-body text-sm text-slate-500">
                   {detail.platform} · {detail.regionLimitations} · ID {detail.regionId}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1">
@@ -468,15 +527,21 @@ export default function SupplierProductsPage() {
                         ? 'Vérifié MG'
                         : 'OK automatique'}
                   </Badge>
+                  {detail.retailPrice != null && (
+                    <Badge tone="accent">
+                      {Number(detail.retailPrice).toFixed(2)} € officiel
+                      {detail.retailPriceShop ? ` · ${detail.retailPriceShop}` : ''}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-control bg-white/5 p-3">
+            <div className="rounded-control bg-slate-100 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-body text-xs uppercase tracking-wide text-white/35">Exclusions pays Kinguin</p>
-                  <p className="mt-1 font-body text-sm text-white/65">
+                  <p className="font-body text-xs uppercase tracking-wide text-slate-500">Exclusions pays Kinguin</p>
+                  <p className="mt-1 font-body text-sm text-slate-600">
                     {(detail.countryExclusions ?? []).length
                       ? detail.countryExclusions.join(', ')
                       : 'Aucune exclusion explicite'}
@@ -487,7 +552,7 @@ export default function SupplierProductsPage() {
                     href={`https://www.kinguin.net/category/${detail.kinguinId}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-body text-sm text-secondary-100 hover:underline"
+                    className="inline-flex items-center gap-1 font-body text-sm text-blue-600 hover:underline"
                   >
                     Vérifier chez Kinguin <ExternalLink size={14} />
                   </a>
@@ -555,7 +620,7 @@ export default function SupplierProductsPage() {
                 </Select>
               </Field>
               <Field label="Verrouiller le classement" hint="Le classifieur automatique ne modifiera plus ces champs.">
-                <label className="flex h-[38px] items-center gap-2 rounded-control border border-white/10 bg-primary-700/60 px-3 font-body text-sm text-white/70">
+                <label className="flex h-[38px] items-center gap-2 rounded-control border border-slate-200 bg-white px-3 font-body text-sm text-slate-600">
                   <input
                     type="checkbox"
                     checked={form.classificationLocked}
@@ -571,10 +636,10 @@ export default function SupplierProductsPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 font-heading text-2xl text-white/90">Offres ({detail.offers?.length ?? 0})</h3>
-              <div className="overflow-hidden rounded-card ring-1 ring-white/10">
-                <table className="min-w-full divide-y divide-white/10 font-body text-sm">
-                  <thead className="bg-white/5">
+              <h3 className="mb-2 font-body text-lg font-semibold tracking-tight text-slate-900">Offres ({detail.offers?.length ?? 0})</h3>
+              <div className="overflow-hidden rounded-card ring-1 ring-slate-200">
+                <table className="min-w-full divide-y divide-slate-200 font-body text-sm">
+                  <thead className="bg-slate-50">
                     <tr>
                       <Th>Vendeur</Th>
                       <Th>Prix EUR</Th>
@@ -584,7 +649,7 @@ export default function SupplierProductsPage() {
                       <Th>Statut</Th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-slate-200">
                     {(detail.offers ?? []).map((offer) => (
                       <tr key={offer.id}>
                         <Td>{offer.merchant ?? '—'}</Td>
@@ -610,7 +675,14 @@ export default function SupplierProductsPage() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setCreateOpen(false)}>Annuler</Button>
-            <Button onClick={submitCreate} disabled={saving || !createForm?.familyId}>
+            <Button
+              onClick={submitCreate}
+              disabled={
+                saving
+                || !createForm?.familyId
+                || (createForm?.edition === 'OTHER' && !createForm?.editionName?.trim())
+              }
+            >
               {saving ? 'Création…' : 'Créer la fiche'}
             </Button>
           </>
@@ -639,13 +711,13 @@ export default function SupplierProductsPage() {
               </Select>
             </Field>
             {families.length === 0 && (
-              <div className="sm:col-span-2 rounded-control border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-body text-sm text-amber-200">
+              <div className="sm:col-span-2 rounded-control border border-amber-200 bg-amber-50 px-3 py-2 font-body text-sm text-amber-800">
                 Aucune famille existante.
                 <Link to="/admin/families/new" className="ml-1 underline">Créer une famille</Link>
               </div>
             )}
             <Field label="Plateforme">
-              <div className="rounded-control border border-white/10 bg-primary-700/30 px-3 py-2 font-body text-sm text-white/55">
+              <div className="rounded-control border border-slate-200 bg-slate-100 px-3 py-2 font-body text-sm text-slate-600">
                 {families.find((family) => Number(family.id) === Number(createForm.familyId))?.platform?.label
                   ?? detail?.platformSuggestion
                   ?? '—'}
@@ -657,9 +729,13 @@ export default function SupplierProductsPage() {
                 {REGION_OPTIONS.map((region) => <option key={region.value} value={region.value}>{region.label}</option>)}
               </Select>
             </Field>
-            <Field label="Image URL" className="sm:col-span-2">
-              <Input value={createForm.imageUrl} onChange={(event) => setCreateForm({ ...createForm, imageUrl: event.target.value })} />
-            </Field>
+            <CatalogImagesEditor
+              className="sm:col-span-2"
+              value={createForm}
+              onChange={(key, next) => setCreateForm((current) => (
+                current ? { ...current, [key]: next } : current
+              ))}
+            />
             <Field label="Type de contenu">
               <Select value={createForm.contentType} onChange={(event) => setCreateForm({ ...createForm, contentType: event.target.value })}>
                 {CONTENT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
@@ -676,15 +752,68 @@ export default function SupplierProductsPage() {
                 {EDITIONS.map((edition) => <option key={edition} value={edition}>{edition}</option>)}
               </Select>
             </Field>
-            <Field label="Offre principale">
-              <Select value={createForm.primaryOfferId} onChange={(event) => setCreateForm({ ...createForm, primaryOfferId: event.target.value })}>
-                <option value="">Choisir plus tard</option>
-                {(detail?.offers ?? []).map((offer) => (
-                  <option key={offer.id} value={offer.id}>
-                    {offer.merchant} · {Number(offer.supplierPrice).toFixed(2)} € · stock {offer.qty}
-                  </option>
+            {createForm.edition === 'OTHER' && (
+              <Field
+                label="Nom de l'édition"
+                hint="Sans le mot « Edition » : il est ajouté automatiquement (ex. ADVANCED → Advanced Edition)."
+              >
+                <Input
+                  value={createForm.editionName}
+                  onChange={(event) => setCreateForm({ ...createForm, editionName: event.target.value })}
+                  placeholder="ADVANCED"
+                />
+              </Field>
+            )}
+            <div className="sm:col-span-2 rounded-card border border-slate-200 bg-white p-4">
+              <SteamPagePicker
+                productId={detail?.id}
+                defaultQuery={detail?.name ?? createForm.name}
+                onChange={(appId) => setCreateForm((current) => (
+                  current ? { ...current, steamAppId: appId } : current
                 ))}
-              </Select>
+              />
+            </div>
+            <Field
+              label="Prix officiel (EUR)"
+              className="sm:col-span-2"
+              hint="Sert à calculer la réduction par rapport au prix de vente. Laisser vide pour récupérer automatiquement le prix Steam (ou ITAD en secours)."
+            >
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={createForm.referencePrice}
+                onChange={(event) => setCreateForm({ ...createForm, referencePrice: event.target.value })}
+                placeholder={
+                  detail?.retailPrice != null
+                    ? `Auto (ITAD : ${Number(detail.retailPrice).toFixed(2)} €)`
+                    : 'Ex. 39.99'
+                }
+              />
+            </Field>
+            <Field label="Offre principale">
+              <div className="flex gap-2">
+                <Select
+                  className="min-w-0 flex-1"
+                  value={createForm.primaryOfferId}
+                  onChange={(event) => setCreateForm({ ...createForm, primaryOfferId: event.target.value })}
+                >
+                  <option value="">Choisir plus tard</option>
+                  {(detail?.offers ?? []).map((offer) => (
+                    <option key={offer.id} value={offer.id}>
+                      {offer.merchant} · {Number(offer.supplierPrice).toFixed(2)} € · stock {offer.qty}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  variant="outline"
+                  onClick={() => refreshOffers({ updateCreateForm: true })}
+                  disabled={refreshing}
+                  title="Rafraîchir les offres et le stock depuis Kinguin"
+                >
+                  <RefreshCw size={16} />
+                </Button>
+              </div>
             </Field>
           </div>
         )}

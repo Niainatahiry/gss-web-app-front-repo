@@ -1,0 +1,64 @@
+/* ─────────────────────────────────────────────────────────────
+   Admin theme — palette « standard » (conventions shadcn/ui)
+   ─────────────────────────────────────────────────────────────
+   Le storefront garde son thème sombre teal + jaune. L'admin vit dans
+   un scope `.admin-theme` qui porte ses propres tokens : neutres slate,
+   accent bleu, surfaces blanches.
+
+   Les tokens sont préfixés `admin-` pour ne jamais entrer en collision
+   avec les couleurs de marque déjà déclarées dans `@theme`
+   (`--color-primary` = bleu nuit, `--color-secondary` = jaune).
+
+   `@theme inline` est indispensable : il génère des utilitaires qui
+   pointent directement vers `var(--admin-*)`, résolus sur l'élément
+   porteur du scope. Sans `inline`, la résolution se ferait à `:root`,
+   où les variables ne sont pas définies. */
+
+@theme inline {
+  --color-admin-background: var(--admin-background);
+  --color-admin-card: var(--admin-card);
+  --color-admin-foreground: var(--admin-foreground);
+  --color-admin-muted: var(--admin-muted);
+  --color-admin-muted-foreground: var(--admin-muted-foreground);
+  --color-admin-border: var(--admin-border);
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-foreground: var(--admin-primary-foreground);
+  --color-admin-danger: var(--admin-danger);
+  --color-admin-warning: var(--admin-warning);
+  --color-admin-success: var(--admin-success);
+  --color-admin-ring: var(--admin-ring);
+}
+
+.admin-theme {
+  /* Couleurs sémantiques (équivalents Tailwind) */
+  --admin-background: #f8fafc;         /* slate-50  */
+  --admin-card: #ffffff;               /* white     */
+  --admin-foreground: #0f172a;         /* slate-900 */
+  --admin-muted: #f1f5f9;              /* slate-100 */
+  --admin-muted-foreground: #64748b;   /* slate-500 */
+  --admin-border: #e2e8f0;             /* slate-200 */
+  --admin-primary: #2563eb;            /* blue-600  */
+  --admin-primary-foreground: #ffffff;
+  --admin-danger: #dc2626;             /* red-600   */
+  --admin-warning: #d97706;            /* amber-600 */
+  --admin-success: #059669;            /* emerald-600 */
+  --admin-ring: #3b82f6;               /* blue-500  */
+
+  color-scheme: light;
+}
+
+/* Scrollbar adaptée aux surfaces claires (le réglage global est blanc,
+   pensé pour les panneaux sombres du storefront). */
+.admin-theme .scrollbar-slim::-webkit-scrollbar-thumb {
+  background-color: rgb(100 116 139 / 0.35);
+}
+
+.admin-theme .scrollbar-slim::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(100 116 139 / 0.55);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .admin-theme .scrollbar-slim {
+    scrollbar-color: rgb(100 116 139 / 0.35) transparent;
+  }
+}

@@ -7,7 +7,7 @@ function StarRating({ count, size = 'md' }) {
       {[...Array(5)].map((_, i) => (
         <svg
           key={i}
-          className={`${starSize} ${i < count ? 'text-secondary' : 'text-primary-500'}`}
+          className={`${starSize} ${i < count ? 'text-secondary' : 'text-white/20'}`}
           fill="currentColor"
           viewBox="0 0 20 20"
         >

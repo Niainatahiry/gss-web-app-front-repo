@@ -73,7 +73,7 @@ export default function PlatformsPage() {
       />
 
       <Panel className="mb-6">
-        <h2 className="mb-3 font-heading text-2xl text-white/90">Ajouter une plateforme</h2>
+        <h2 className="mb-3 font-body text-lg font-semibold tracking-tight text-slate-900">Ajouter une plateforme</h2>
         <div className="grid gap-3 sm:grid-cols-4">
           <Field label="Code"><Input value={newPlatform.code} onChange={(event) => setNewPlatform({ ...newPlatform, code: event.target.value })} placeholder="STEAM" /></Field>
           <Field label="Libellé"><Input value={newPlatform.label} onChange={(event) => setNewPlatform({ ...newPlatform, label: event.target.value })} placeholder="Steam" /></Field>
@@ -85,7 +85,7 @@ export default function PlatformsPage() {
 
       <Panel className="p-0">
         <Table>
-          <thead className="bg-white/5">
+          <thead className="bg-slate-50">
             <tr>
               <Th>Logo</Th>
               <Th>Code</Th>
@@ -95,11 +95,11 @@ export default function PlatformsPage() {
               <Th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-slate-200">
             {platforms.map((platform) => (
               <tr key={platform.id}>
                 <Td>{platform.logoUrl ? <img src={platform.logoUrl} alt="" className="h-8 w-8 object-contain" /> : '—'}</Td>
-                <Td><code className="text-secondary-100">{platform.code}</code></Td>
+                <Td><code className="text-blue-600">{platform.code}</code></Td>
                 <Td>
                   <Input
                     value={platform.label}

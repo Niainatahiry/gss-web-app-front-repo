@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import { formatAriary } from '../../utils/formatPrice'
+import { handleProductLinkClick } from '../../lib/productLink'
 
-function ProductFamilyBundles({ bundles = [] }) {
+function ProductFamilyBundles({ bundles = [], onProductSelect }) {
   if (bundles.length === 0) return null
 
   return (
-    <section className="mt-10">
+    <section className="mt-10 pb-12">
       <div className="mb-4 sm:mb-5 md:mb-6">
         <h2 className="font-heading text-3xl text-white/80 sm:text-3xl md:text-5xl">
           Bundles
@@ -16,6 +17,7 @@ function ProductFamilyBundles({ bundles = [] }) {
           <Link
             key={bundle.id}
             to={bundle.url}
+            onClick={(event) => handleProductLinkClick(event, bundle, onProductSelect)}
             className="group flex gap-3 rounded-card bg-primary-600/40 p-3 ring-1 ring-white/10 transition-colors hover:bg-primary-600/60"
           >
             <img
@@ -27,7 +29,7 @@ function ProductFamilyBundles({ bundles = [] }) {
               <p className="truncate font-body text-sm font-semibold text-white/85">{bundle.name}</p>
               <p className="mt-1 font-body text-xs text-white/40">Bundle</p>
               <p className="mt-2 font-body text-sm font-semibold text-secondary-100">
-                {bundle.price != null ? `${formatAriary(bundle.price)} Ar` : 'Indisponible'}
+                {bundle.inStock !== false && bundle.price != null ? `${formatAriary(bundle.price)} Ar` : 'Indisponible'}
               </p>
             </div>
           </Link>

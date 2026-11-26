@@ -39,8 +39,8 @@ const variants = {
     'focus-visible:ring-white focus-visible:ring-inset focus-visible:ring-offset-0',
   tonal: 'bg-primary-600 text-white hover:bg-primary-500 hover:shadow-e2',
   surface,
-  outline: 'border border-white/15 text-primary-100 hover:border-white/25 hover:bg-white/5',
-  ghost: 'text-primary-100 hover:bg-white/5 hover:text-white',
+  outline: 'border border-white/15 text-white/90 hover:border-white/25 hover:bg-white/5',
+  ghost: 'text-white/90 hover:bg-white/5 hover:text-white',
   danger: 'bg-red-600 text-white hover:bg-red-500 hover:shadow-e2',
 }
 

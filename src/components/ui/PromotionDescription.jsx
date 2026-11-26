@@ -16,7 +16,7 @@ function PromotionDescription({
         {/* Date + Badge — inline on stacked layouts, stacked from md.
             Keeps the mobile promo short instead of a 80px badge on its own row. */}
         <div className="flex w-fit flex-wrap items-center gap-3 md:shrink-0 md:flex-col md:items-start md:gap-1.5">
-          <div className="font-body text-xs text-primary-100/80 uppercase tracking-wider whitespace-nowrap xl:text-sm">
+          <div className="font-body text-xs text-white/80 uppercase tracking-wider whitespace-nowrap xl:text-sm">
             Jusqu'au <span className="text-secondary">{endDate}</span><span className="hidden sm:inline"> profitez de</span> :
           </div>
 
@@ -29,8 +29,8 @@ function PromotionDescription({
 
         {/* Description + CTA */}
         <div className="flex min-w-0 flex-col items-start gap-2 md:max-w-sm md:flex-1 xl:flex-none">
-          <p className="font-body text-left text-sm leading-relaxed text-primary-100 line-clamp-2 md:line-clamp-none xl:text-base">
-            Économisez jusqu'à <span className="font-bold text-secondary">-{maxSavings}%</span> sur <span className="font-bold text-primary-100">{gameName}</span> {description}
+          <p className="font-body text-left text-sm leading-relaxed text-white/90 line-clamp-2 md:line-clamp-none xl:text-base">
+            Économisez jusqu'à <span className="font-bold text-secondary">-{maxSavings}%</span> sur <span className="font-bold text-white/90">{gameName}</span> {description}
           </p>
 
           <Button className="mt-1 h-auto w-fit gap-2 px-6 py-3 text-xs uppercase tracking-wide md:mt-2 xl:gap-3 xl:px-6 xl:py-2.5 xl:text-sm 2xl:gap-4 2xl:px-8 2xl:py-3">

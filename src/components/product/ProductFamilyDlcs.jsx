@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import { formatAriary } from '../../utils/formatPrice'
+import { handleProductLinkClick } from '../../lib/productLink'
 
-function ProductFamilyDlcs({ dlcs = [] }) {
+function ProductFamilyDlcs({ dlcs = [], onProductSelect }) {
   if (dlcs.length === 0) return null
 
   return (
-    <section className="mt-10">
+    <section className="mt-10 pb-12">
       <div className="mb-4 sm:mb-5 md:mb-6">
         <h2 className="font-heading text-3xl text-white/80 sm:text-3xl md:text-5xl">
           DLC et contenus additionnels
@@ -16,6 +17,7 @@ function ProductFamilyDlcs({ dlcs = [] }) {
           <Link
             key={dlc.id}
             to={dlc.url}
+            onClick={(event) => handleProductLinkClick(event, dlc, onProductSelect)}
             className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-white/5"
           >
             <img
@@ -31,7 +33,7 @@ function ProductFamilyDlcs({ dlcs = [] }) {
               </p>
             </div>
             <span className="shrink-0 font-body text-sm font-semibold text-secondary-100">
-              {dlc.price != null ? `${formatAriary(dlc.price)} Ar` : 'Indisponible'}
+              {dlc.inStock !== false && dlc.price != null ? `${formatAriary(dlc.price)} Ar` : 'Indisponible'}
             </span>
           </Link>
         ))}

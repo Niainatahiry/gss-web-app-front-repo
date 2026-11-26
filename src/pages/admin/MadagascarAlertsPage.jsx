@@ -79,7 +79,7 @@ export default function MadagascarAlertsPage() {
       ) : (
         <Panel className="p-0">
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
                 <Th>Produit</Th>
                 <Th>Région brute</Th>
@@ -88,21 +88,21 @@ export default function MadagascarAlertsPage() {
                 <Th>Actions</Th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-200">
               {items.map((item) => (
                 <tr key={item.id}>
                   <Td>
                     <div className="flex items-center gap-3">
                       <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover" />
                       <div>
-                        <p className="font-semibold text-white/85">{item.name}</p>
-                        <p className="font-body text-xs text-white/35">#{item.id} · {item.platform}</p>
+                        <p className="font-semibold text-slate-900">{item.name}</p>
+                        <p className="font-body text-xs text-slate-500">#{item.id} · {item.platform}</p>
                       </div>
                     </div>
                   </Td>
                   <Td>
                     <p>{item.regionLimitations || '—'}</p>
-                    <p className="font-body text-xs text-white/30">ID {item.regionId}</p>
+                    <p className="font-body text-xs text-slate-400">ID {item.regionId}</p>
                   </Td>
                   <Td>
                     <Badge tone="warning">Aucune exclusion MG</Badge>
@@ -113,7 +113,7 @@ export default function MadagascarAlertsPage() {
                         href={`https://www.kinguin.net/category/${item.kinguinId}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-secondary-100 hover:underline"
+                        className="inline-flex items-center gap-1 text-blue-600 hover:underline"
                       >
                         Ouvrir <ExternalLink size={13} />
                       </a>

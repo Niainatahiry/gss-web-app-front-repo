@@ -89,12 +89,12 @@ export default function Dashboard() {
         <Panel>
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-2xl text-white/90">Offres principales à traiter</h2>
-              <p className="font-body text-sm text-white/40">
+              <h2 className="font-body text-lg font-semibold tracking-tight text-slate-900">Offres principales à traiter</h2>
+              <p className="font-body text-sm text-slate-500">
                 L’offre choisie n’est plus active ou n’a plus de stock.
               </p>
             </div>
-            <Link to="/admin/offer-issues" className="font-body text-sm text-secondary-100 hover:underline">
+            <Link to="/admin/offer-issues" className="font-body text-sm text-blue-600 hover:underline">
               Tout voir
             </Link>
           </div>
@@ -106,16 +106,16 @@ export default function Dashboard() {
               {issues.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center gap-3 rounded-control bg-white/5 px-3 py-2.5"
+                  className="flex flex-wrap items-center gap-3 rounded-control bg-slate-50 px-3 py-2.5"
                 >
                   <img
                     src={item.imageUrl}
                     alt=""
-                    className="h-10 w-10 rounded object-cover ring-1 ring-white/10"
+                    className="h-10 w-10 rounded object-cover ring-1 ring-slate-200"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-body text-sm font-semibold text-white/85">{item.name}</p>
-                    <p className="font-body text-xs text-white/35">
+                    <p className="truncate font-body text-sm font-semibold text-slate-900">{item.name}</p>
+                    <p className="font-body text-xs text-slate-500">
                       {item.regionCode} · {item.deliveryType} · {formatPrice(item.price)}
                     </p>
                   </div>
@@ -146,17 +146,17 @@ export default function Dashboard() {
 
         <div className="space-y-6">
           <Panel>
-            <h2 className="font-heading text-2xl text-white/90">Curation</h2>
+            <h2 className="font-body text-lg font-semibold tracking-tight text-slate-900">Curation</h2>
             <div className="mt-4 space-y-2 font-body text-sm">
               {Object.entries(curation).map(([status, count]) => (
-                <div key={status} className="flex items-center justify-between gap-3 rounded-control bg-white/5 px-3 py-2">
-                  <span className="text-white/55">{status}</span>
-                  <span className="font-semibold text-white/85">{count}</span>
+                <div key={status} className="flex items-center justify-between gap-3 rounded-control bg-slate-100 px-3 py-2">
+                  <span className="text-slate-600">{status}</span>
+                  <span className="font-semibold text-slate-900">{count}</span>
                 </div>
               ))}
               <Link
                 to="/admin/madagascar"
-                className="flex items-center justify-between gap-3 rounded-control bg-amber-500/10 px-3 py-2 text-amber-200 transition-colors hover:bg-amber-500/15"
+                className="flex items-center justify-between gap-3 rounded-control bg-amber-50 px-3 py-2 text-amber-800 transition-colors hover:bg-amber-100"
               >
                 <span>À vérifier Madagascar</span>
                 <span className="font-semibold">{supplier.toVerifyMadagascar ?? 0}</span>
@@ -166,23 +166,23 @@ export default function Dashboard() {
 
           <Panel>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-heading text-2xl text-white/90">Dernières publications</h2>
-              <ArrowRight size={16} className="text-white/30" />
+              <h2 className="font-body text-lg font-semibold tracking-tight text-slate-900">Dernières publications</h2>
+              <ArrowRight size={16} className="text-slate-400" />
             </div>
             {(stats?.recentPublished ?? []).length === 0 ? (
-              <p className="font-body text-sm text-white/40">Aucune fiche publiée pour l’instant.</p>
+              <p className="font-body text-sm text-slate-500">Aucune fiche publiée pour l’instant.</p>
             ) : (
               <div className="space-y-2">
                 {stats.recentPublished.map((item) => (
                   <Link
                     key={item.id}
                     to={`/admin/catalog/${item.id}`}
-                    className="flex items-center gap-3 rounded-control px-2 py-1.5 transition-colors hover:bg-white/5"
+                    className="flex items-center gap-3 rounded-control px-2 py-1.5 transition-colors hover:bg-slate-50"
                   >
                     <img src={item.imageUrl} alt="" className="h-8 w-8 rounded object-cover" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-body text-sm text-white/75">{item.name}</p>
-                      <p className="font-body text-xs text-white/35">{formatPrice(item.price)}</p>
+                      <p className="truncate font-body text-sm text-slate-800">{item.name}</p>
+                      <p className="font-body text-xs text-slate-500">{formatPrice(item.price)}</p>
                     </div>
                     <Badge tone="success">Publié</Badge>
                   </Link>
@@ -191,10 +191,10 @@ export default function Dashboard() {
             )}
           </Panel>
 
-          <Panel className="flex items-start gap-3 border border-amber-500/20 bg-amber-500/5">
-            <AlertTriangle className="mt-0.5 text-amber-300" size={18} />
-            <p className="font-body text-sm text-white/55">
-              Le storefront ne lit que les fiches <span className="text-white/80">PUBLISHED</span>. Les produits
+          <Panel className="flex items-start gap-3 border border-amber-200 bg-amber-50">
+            <AlertTriangle className="mt-0.5 text-amber-700" size={18} />
+            <p className="font-body text-sm text-slate-600">
+              Le storefront ne lit que les fiches <span className="text-slate-900">PUBLISHED</span>. Les produits
               fournisseur restent internes jusqu’à leur curation.
             </p>
           </Panel>

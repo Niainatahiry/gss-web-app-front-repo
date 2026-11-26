@@ -1,10 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ShoppingCartPlus, Heart, Star } from 'lucide-react'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import Select from '../ui/Select'
+import ImageWithSkeleton from '../ui/ImageWithSkeleton'
 import ProductMetaBar from './ProductMetaBar'
 import { formatAriary } from '../../utils/formatPrice'
+import { scrollToTop } from '../../utils/scrollToTop'
 
 function formatEditionName(value) {
   if (!value) return null
@@ -15,7 +17,9 @@ function formatEditionName(value) {
 }
 
 function editionLabel(edition) {
-  const name = formatEditionName(edition?.edition)
+  const name =
+    formatEditionName(edition?.editionName) ??
+    formatEditionName(edition?.edition)
 
   if (name) return `${name} Edition`
 
@@ -40,13 +44,9 @@ function joinList(value) {
   return Array.isArray(value) ? value.join(', ') : ''
 }
 
-function ProductInformation({ item, editions = [] }) {
-  const navigate = useNavigate()
-
+function ProductInformation({ item, editions = [], onEditionChange }) {
   // Temporary static data for the fields not wired to the API yet.
   const fallback = {
-    name: 'Forza Horizon 6 Xbox Series X|S / PC CD Key',
-
     rating: 4,
     reviewCount: 15,
 
@@ -63,9 +63,9 @@ function ProductInformation({ item, editions = [] }) {
   // Name, price, discount and metadata now come from GET /api/catalog/{id}.
   const currency = item?.currency ?? 'MGA'
   const sourceProduct = item?.sourceProduct
+  const inStock = item?.inStock !== false
   const product = {
     ...fallback,
-    name: item?.name ?? fallback.name,
     releaseDate: item
       ? formatReleaseDate(item.releaseDate) ?? '—'
       : fallback.releaseDate,
@@ -88,9 +88,9 @@ function ProductInformation({ item, editions = [] }) {
         ? `${formatAriary(item.originalPrice)} ${currency}`
         : null,
     price:
-      item?.price != null ? `${formatAriary(item.price)} ${currency}` : null,
+      inStock && item?.price != null ? `${formatAriary(item.price)} ${currency}` : null,
     discount:
-      item?.discount != null && item.discount > 0
+      inStock && item?.discount != null && item.discount > 0
         ? `-${item.discount}%`
         : null,
   }
@@ -100,36 +100,39 @@ function ProductInformation({ item, editions = [] }) {
     label: editionLabel(edition),
   }))
   const selectedEditionId = item?.id != null ? String(item.id) : undefined
+  // Pendant une bascule optimiste vers un DLC ou un bundle, l'id courant n'est
+  // pas encore dans la liste des éditions : le nom de la fiche sert de
+  // placeholder au lieu de laisser un select vide.
+  const editionPlaceholder = item?.name ?? 'Sélectionner…'
+  // Paysage éditorial nullable : quand il est absent, rien n'est rendu.
+  const coverLandscapeUrl = item?.coverLandscapeUrl || null
 
   const handleEditionChange = (nextId) => {
     const nextEdition = editions.find((edition) => String(edition.id) === nextId)
 
-    if (nextEdition?.url) navigate(nextEdition.url)
+    if (nextEdition?.url) onEditionChange?.(nextEdition)
   }
 
   return (
-    <div className="lg:col-span-3 flex flex-col">
+    <div className="flex flex-col">
 
       {/* =========================
-          PRODUCT TITLE
+          LANDSCAPE COVER
       ========================== */}
-      <h1 className="
-        font-display
-        text-xl
-        md:text-2xl
-        font-bold
-        text-white
-        leading-tight
-      ">
-        {product.name}
-      </h1>
-
+      {coverLandscapeUrl ? (
+        <ImageWithSkeleton
+          src={coverLandscapeUrl}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          containerClassName="mb-4 aspect-video w-full rounded-lg"
+        />
+      ) : null}
 
       {/* =========================
           PLATFORM / TYPE / STOCK
       ========================== */}
       <ProductMetaBar
-        className="mt-3"
         platform={product.platform}
         platformLogo={product.platformLogo}
         deliveryType={product.deliveryType}
@@ -142,6 +145,7 @@ function ProductInformation({ item, editions = [] }) {
             value={selectedEditionId}
             onValueChange={handleEditionChange}
             options={editionOptions}
+            placeholder={editionPlaceholder}
             size="md"
             variant="outline"
             className="w-full"
@@ -152,6 +156,7 @@ function ProductInformation({ item, editions = [] }) {
       {item?.contentType !== 'GAME' && item?.familyUrl && (
         <Link
           to={item.familyUrl}
+          onClick={scrollToTop}
           className="mt-3 inline-block font-body text-sm text-secondary-100 hover:underline"
         >
           Voir le jeu de base
@@ -172,13 +177,13 @@ function ProductInformation({ item, editions = [] }) {
               className={
                 star <= product.rating
                   ? 'fill-secondary text-secondary'
-                  : 'text-primary-300/20'
+                  : 'text-white/20'
               }
             />
           ))}
         </div>
 
-        <span className="text-xs text-primary-100/50 font-body">
+        <span className="text-xs text-white/50 font-body">
           ({product.reviewCount} évaluations)
         </span>
 
@@ -195,7 +200,7 @@ function ProductInformation({ item, editions = [] }) {
 
         <div className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3">
 
-          <span className="text-sm text-primary-100/40">
+          <span className="text-sm text-white/40">
             Date de sortie
           </span>
 
@@ -204,7 +209,7 @@ function ProductInformation({ item, editions = [] }) {
           </span>
 
 
-          <span className="text-sm text-primary-100/40">
+          <span className="text-sm text-white/40">
             Développeurs
           </span>
 
@@ -213,7 +218,7 @@ function ProductInformation({ item, editions = [] }) {
           </span>
 
 
-          <span className="text-sm text-primary-100/40">
+          <span className="text-sm text-white/40">
             Éditeurs
           </span>
 
@@ -222,7 +227,7 @@ function ProductInformation({ item, editions = [] }) {
           </span>
 
 
-          <span className="text-sm text-primary-100/40">
+          <span className="text-sm text-white/40">
             Genres
           </span>
 
@@ -263,7 +268,7 @@ function ProductInformation({ item, editions = [] }) {
           {product.originalPrice && (
             <span className="
               text-sm
-              text-primary-100/40
+              text-white/40
               line-through
             ">
               {product.originalPrice}
@@ -288,11 +293,17 @@ function ProductInformation({ item, editions = [] }) {
       {/* =========================
           BUY / CART
       ========================== */}
+      {!inStock && (
+        <p className="mt-3 rounded-control border border-red-400/30 bg-red-500/10 px-3 py-2 font-body text-sm text-red-200">
+          Rupture de stock — ce produit n’est pas disponible pour le moment.
+        </p>
+      )}
+
       <div className="flex gap-2 mt-3">
 
         {/* Buy */}
-        <Button variant="primary" size="lg" className="flex-1">
-          Acheter
+        <Button variant="primary" size="lg" className="flex-1" disabled={!inStock}>
+          {inStock ? 'Acheter' : 'Rupture de stock'}
         </Button>
 
 
@@ -302,6 +313,7 @@ function ProductInformation({ item, editions = [] }) {
           variant="surface"
           aria-label="Ajouter au panier"
           className="h-13 w-13 shrink-0"
+          disabled={!inStock}
         >
           <ShoppingCartPlus size={19} />
         </IconButton>

@@ -73,7 +73,7 @@ export default function OfferIssuesPage() {
       ) : (
         <Panel className="p-0">
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
                 <Th>Fiche</Th>
                 <Th>Région</Th>
@@ -83,15 +83,15 @@ export default function OfferIssuesPage() {
                 <Th>Actions</Th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-200">
               {items.map((item) => (
                 <tr key={item.id}>
                   <Td>
                     <div className="flex items-center gap-3">
                       <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover" />
                       <div>
-                        <p className="font-semibold text-white/85">{item.name}</p>
-                        <p className="font-body text-xs text-white/35">#{item.id} · {item.contentType}</p>
+                        <p className="font-semibold text-slate-900">{item.name}</p>
+                        <p className="font-body text-xs text-slate-500">#{item.id} · {item.contentType}</p>
                       </div>
                     </div>
                   </Td>

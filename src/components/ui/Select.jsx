@@ -38,19 +38,19 @@ const variants = {
     surface +
     ' data-[state=open]:bg-tertiary-300 data-[state=open]:ring-white/25 data-[state=open]:shadow-e2',
   outline:
-    'border border-white/15 bg-transparent text-primary-100 ' +
+    'border border-white/15 bg-transparent text-white/90 ' +
     'hover:border-white/25 hover:bg-white/5 ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ' +
     'data-[state=open]:border-white/25 data-[state=open]:bg-white/5',
 }
 
 const trigger =
-  'group inline-flex min-w-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-control ' +
+  'group inline-flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control ' +
   'data-[placeholder]:text-white/70 ' +
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
 
 const item =
-  'flex cursor-pointer select-none items-center justify-between gap-2 ' +
+  'flex min-w-0 cursor-pointer select-none items-center justify-between gap-2 text-left ' +
   'rounded-control px-3 py-2 text-sm text-white/75 outline-none ' +
   'data-[highlighted]:bg-white/10 data-[highlighted]:text-white ' +
   'data-[state=checked]:text-white ' +
@@ -77,10 +77,12 @@ function Select({
         className={cn(trigger, variants[variant], sizes[size], className)}
         {...props}
       >
-        <SelectPrimitive.Value
-          placeholder={placeholder}
-          className="min-w-0 flex-1 truncate text-left"
-        />
+        {/* Radix drops `className` on `Value`, so the truncation lives on this
+            wrapper: the selected label stays on one line with an ellipsis
+            instead of pushing the chevron out of the trigger. */}
+        <span className="min-w-0 flex-1 truncate text-left">
+          <SelectPrimitive.Value placeholder={placeholder} />
+        </span>
         <SelectPrimitive.Icon asChild>
           <ChevronDown
             size={16}
@@ -94,7 +96,10 @@ function Select({
           position="popper"
           sideOffset={6}
           className={cn(
-            'z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden',
+            // Fixed to the trigger's width (not `min-w`, which let a long
+            // option stretch the panel): labels wrap inside the panel instead
+            // of widening it.
+            'z-50 w-[var(--radix-select-trigger-width)] overflow-hidden',
             'rounded-card bg-tertiary-600/95 p-1 shadow-e4 ring-1 ring-white/10 backdrop-blur-xl',
             'data-[state=open]:animate-[select-in_120ms_var(--ease-material)]',
             'motion-reduce:animate-none'
@@ -107,7 +112,11 @@ function Select({
                 value={option.id}
                 className={item}
               >
-                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                {/* Options get two lines before clamping, so long edition
+                    names stay readable without blowing up the panel width. */}
+                <SelectPrimitive.ItemText className="min-w-0 flex-1 line-clamp-2 break-words">
+                  {option.label}
+                </SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator>
                   <Check size={14} className="shrink-0 text-secondary" />
                 </SelectPrimitive.ItemIndicator>

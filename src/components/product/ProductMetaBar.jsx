@@ -39,9 +39,8 @@ function ProductMetaBar({
         'relative inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-2',
         // Extra right padding reserves the info button's slot, so it stays
         // pinned to the right edge even when the bar wraps on narrow columns.
-        'rounded-full bg-white/5 p-2 pr-14',
-        'font-body text-sm text-primary-100',
-        'ring-1 ring-white/10',
+        'p-2 pr-14',
+        'font-body text-sm text-white/90',
         className
       )}
     >
@@ -52,10 +51,10 @@ function ProductMetaBar({
           <img
             src={platformLogo}
             alt=""
-            className="size-9 shrink-0 rounded-full object-contain"
+            className="size-9 shrink-0 rounded-sm object-contain"
           />
         ) : (
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-sm bg-white/10">
             <Gamepad2 size={20} />
           </span>
         )}
@@ -84,7 +83,7 @@ function ProductMetaBar({
         onClick={onActivationClick}
         className={cn(
           'peer absolute right-2 top-2 z-10 inline-flex size-9 items-center justify-center rounded-full',
-          'text-primary-100/60 transition-colors duration-200 ease-material',
+          'text-white/60 transition-colors duration-200 ease-material',
           'hover:bg-white/10 hover:text-white',
           'focus-visible:text-white focus-visible:outline-none',
           'focus-visible:ring-2 focus-visible:ring-secondary',
@@ -101,7 +100,7 @@ function ProductMetaBar({
           'pointer-events-none absolute right-0 top-full z-20 mt-2',
           'w-max max-w-56 rounded-control border border-white/10',
           'bg-primary-600 px-3 py-1.5 text-center text-xs font-medium',
-          'leading-snug text-primary-100 shadow-e3',
+          'leading-snug text-white/90 shadow-e3',
           'opacity-0 transition-opacity duration-150 ease-material',
           'delay-0 peer-hover:opacity-100 peer-hover:delay-500',
           'peer-focus-visible:opacity-100 peer-focus-visible:delay-500',

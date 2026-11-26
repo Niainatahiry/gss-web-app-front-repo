@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, GitMerge, Link2, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronUp, GitMerge, Link2, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import {
   createCatalogFamily,
   deleteCatalogFamily,
@@ -9,6 +9,7 @@ import {
   getCatalogItems,
   getPlatforms,
   mergeCatalogFamilies,
+  reorderCatalogFamilyItems,
   updateCatalogFamily,
   updateCatalogItem,
 } from '../../services/admin'
@@ -33,7 +34,7 @@ function formatPrice(value) {
 }
 
 function itemTypeLabel(item) {
-  if (item.contentType === 'GAME') return item.edition ?? 'Jeu'
+  if (item.contentType === 'GAME') return item.editionName ?? item.edition ?? 'Jeu'
   return item.contentType
 }
 
@@ -55,6 +56,7 @@ export default function FamilyPage() {
   const [loading, setLoading] = useState(!isNew)
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [ordering, setOrdering] = useState(false)
   const [editing, setEditing] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
   const [mergeOpen, setMergeOpen] = useState(false)
@@ -190,6 +192,30 @@ export default function FamilyPage() {
     }
   }
 
+  async function moveItem(index, direction) {
+    const items = family?.items ?? []
+    const target = index + direction
+
+    if (ordering || target < 0 || target >= items.length) return
+
+    const next = [...items]
+    const [moved] = next.splice(index, 1)
+    next.splice(target, 0, moved)
+
+    setFamily((current) => ({ ...current, items: next }))
+    setOrdering(true)
+
+    try {
+      const updated = await reorderCatalogFamilyItems(family.id, next.map((item) => item.id))
+      setFamily(updated)
+    } catch (error) {
+      window.alert(error.response?.data?.message ?? 'Réordonnancement impossible.')
+      await load()
+    } finally {
+      setOrdering(false)
+    }
+  }
+
   if (isNew) {
     return (
       <div>
@@ -242,7 +268,7 @@ export default function FamilyPage() {
   }
 
   if (loading) return <Loading label="Chargement de la famille…" />
-  if (error || !family) return <p className="py-16 text-center font-body text-white/60">{error ?? 'Famille introuvable.'}</p>
+  if (error || !family) return <p className="py-16 text-center font-body text-slate-600">{error ?? 'Famille introuvable.'}</p>
 
   return (
     <div>
@@ -269,16 +295,16 @@ export default function FamilyPage() {
       <Panel className="mb-4">
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <p className="font-body text-xs uppercase tracking-wide text-white/35">Plateforme</p>
-            <p className="mt-1 font-body text-sm text-white/80">{family.platform?.label ?? family.platformCode}</p>
+            <p className="font-body text-xs uppercase tracking-wide text-slate-500">Plateforme</p>
+            <p className="mt-1 font-body text-sm text-slate-900">{family.platform?.label ?? family.platformCode}</p>
           </div>
           <div>
-            <p className="font-body text-xs uppercase tracking-wide text-white/35">Slug</p>
-            <p className="mt-1 font-body text-sm text-white/80">{family.slug}</p>
+            <p className="font-body text-xs uppercase tracking-wide text-slate-500">Slug</p>
+            <p className="mt-1 font-body text-sm text-slate-900">{family.slug}</p>
           </div>
           <div>
-            <p className="font-body text-xs uppercase tracking-wide text-white/35">Fiche de base</p>
-            <p className="mt-1 font-body text-sm text-white/80">
+            <p className="font-body text-xs uppercase tracking-wide text-slate-500">Fiche de base</p>
+            <p className="mt-1 font-body text-sm text-slate-900">
               {family.baseItemId ? `#${family.baseItemId}` : 'Aucune'}
             </p>
           </div>
@@ -286,8 +312,8 @@ export default function FamilyPage() {
       </Panel>
 
       <Panel className="p-0">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <h2 className="font-heading text-2xl text-white/90">Membres de la famille</h2>
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <h2 className="font-body text-lg font-semibold tracking-tight text-slate-900">Membres de la famille</h2>
           <Button variant="secondary" onClick={() => setAttachOpen(true)}><Link2 size={16} /> Ajouter</Button>
         </div>
 
@@ -301,8 +327,9 @@ export default function FamilyPage() {
           </div>
         ) : (
           <Table>
-            <thead className="bg-white/5">
+            <thead className="bg-slate-50">
               <tr>
+                <Th>Ordre</Th>
                 <Th>Fiche</Th>
                 <Th>Type</Th>
                 <Th>Édition</Th>
@@ -312,15 +339,36 @@ export default function FamilyPage() {
                 <Th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
-              {family.items.map((item) => (
+            <tbody className="divide-y divide-slate-200">
+              {family.items.map((item, index) => (
                 <tr key={item.id}>
                   <Td>
+                    <div className="flex items-center gap-1">
+                      <span className="w-5 text-center font-body text-xs text-slate-500">{index + 1}</span>
+                      <Button
+                        variant="ghost"
+                        onClick={() => moveItem(index, -1)}
+                        disabled={ordering || index === 0}
+                        title="Monter"
+                      >
+                        <ChevronUp size={16} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => moveItem(index, 1)}
+                        disabled={ordering || index === family.items.length - 1}
+                        title="Descendre"
+                      >
+                        <ChevronDown size={16} />
+                      </Button>
+                    </div>
+                  </Td>
+                  <Td>
                     <div className="flex items-center gap-3">
-                      <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover ring-1 ring-white/10" />
+                      <img src={item.imageUrl} alt="" className="h-10 w-10 rounded object-cover ring-1 ring-slate-200" />
                       <div className="min-w-0">
-                        <p className="max-w-md truncate font-semibold text-white/85">{item.name}</p>
-                        <p className="font-body text-xs text-white/35">
+                        <p className="max-w-md truncate font-semibold text-slate-900">{item.name}</p>
+                        <p className="font-body text-xs text-slate-500">
                           #{item.id} · {item.variantKey}
                           {item.isBase ? ' · fiche de base' : ''}
                         </p>
@@ -328,7 +376,7 @@ export default function FamilyPage() {
                     </div>
                   </Td>
                   <Td><Badge tone={typeTone(item)}>{itemTypeLabel(item)}</Badge></Td>
-                  <Td>{item.edition ?? '—'}</Td>
+                  <Td>{item.editionName ?? item.edition ?? '—'}</Td>
                   <Td>{item.regionCode ?? '—'}</Td>
                   <Td>{formatPrice(item.price)}</Td>
                   <Td><Badge tone={item.status === 'PUBLISHED' ? 'success' : item.status === 'DRAFT' ? 'warning' : 'danger'}>{item.status}</Badge></Td>
@@ -411,7 +459,7 @@ export default function FamilyPage() {
             </Select>
           </Field>
           {visibleCandidates.length === 0 && (
-            <p className="font-body text-sm text-white/40">Aucune fiche disponible sur cette plateforme.</p>
+            <p className="font-body text-sm text-slate-500">Aucune fiche disponible sur cette plateforme.</p>
           )}
         </div>
       </Modal>
@@ -430,7 +478,7 @@ export default function FamilyPage() {
         }
       >
         <div className="space-y-3">
-          <p className="font-body text-sm text-white/50">
+          <p className="font-body text-sm text-slate-500">
             Les fiches de la famille source seront déplacées dans cette famille, puis la source sera supprimée.
           </p>
           <Field label="Famille à fusionner">
