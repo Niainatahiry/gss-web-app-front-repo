@@ -12,13 +12,15 @@ function SearchToolbar({
   onReset,
   onToggleFilters,
   filtersOpen,
+  loading = false,
+  error = false,
 }) {
   return (
     <div className="mb-4 sm:mb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button
-            variant="surface"
+            variant="outline"
             size="md"
             onClick={onToggleFilters}
             aria-expanded={filtersOpen}
@@ -34,8 +36,16 @@ function SearchToolbar({
           </Button>
 
           <p className="font-body text-sm text-white/50">
-            <span className="font-semibold text-white/80">{count}</span>{' '}
-            résultat{count > 1 ? 's' : ''}
+            {loading ? (
+              'Chargement…'
+            ) : error ? (
+              'Produits indisponibles'
+            ) : (
+              <>
+                <span className="font-semibold text-white/80">{count}</span>{' '}
+                résultat{count > 1 ? 's' : ''}
+              </>
+            )}
           </p>
         </div>
 

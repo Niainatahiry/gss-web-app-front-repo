@@ -66,7 +66,7 @@ function SelectPlatformsSection() {
       <div className="flex items-center gap-2 sm:gap-4">
         {canScroll && (
           <IconButton
-            variant="surface"
+            variant="outline"
             onClick={() => scrollByCard(-1)}
             disabled={atStart}
             aria-label="Faire défiler les plateformes vers la gauche"
@@ -116,7 +116,7 @@ function SelectPlatformsSection() {
 
         {canScroll && (
           <IconButton
-            variant="surface"
+            variant="outline"
             onClick={() => scrollByCard(1)}
             disabled={atEnd}
             aria-label="Faire défiler les plateformes vers la droite"

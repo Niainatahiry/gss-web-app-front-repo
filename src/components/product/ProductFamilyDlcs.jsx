@@ -12,7 +12,7 @@ function ProductFamilyDlcs({ dlcs = [], onProductSelect }) {
           DLC et contenus additionnels
         </h2>
       </div>
-      <div className="divide-y divide-white/10 rounded-card bg-primary-600/30 ring-1 ring-white/10">
+      <div className="divide-y divide-white/10 rounded-card bg-surface ring-1 ring-white/10">
         {dlcs.map((dlc) => (
           <Link
             key={dlc.id}

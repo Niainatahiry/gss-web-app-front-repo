@@ -307,7 +307,7 @@ function SearchPage() {
           onTogglePlatform={togglePlatform}
           onReset={resetFilters}
           onClose={closeFilters}
-          className="rounded-none bg-transparent p-0 ring-0"
+          className="rounded-none p-0"
         />
       </SearchFiltersDrawer>
 
@@ -323,6 +323,8 @@ function SearchPage() {
 
       <SearchToolbar
         count={totalItems}
+        loading={loading}
+        error={error}
         sort={sort}
         onSortChange={changeSort}
         activeFilters={activeFilters}

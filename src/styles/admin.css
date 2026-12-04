@@ -7,7 +7,7 @@
 
    Les tokens sont préfixés `admin-` pour ne jamais entrer en collision
    avec les couleurs de marque déjà déclarées dans `@theme`
-   (`--color-primary` = bleu nuit, `--color-secondary` = jaune).
+   (`--color-primary` = petrol profond, `--color-secondary` = jaune).
 
    `@theme inline` est indispensable : il génère des utilitaires qui
    pointent directement vers `var(--admin-*)`, résolus sur l'élément

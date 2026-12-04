@@ -96,7 +96,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
 
       {isOpen && (
         <div 
-          className="fixed left-0 right-0 top-36 bg-primary border-b border-primary-100/10 shadow-e4 z-40"
+          className="fixed left-0 right-0 top-36 z-40 border-y border-primary-100/10 bg-menu-surface shadow-e4"
           onMouseEnter={() => onOpenChange(true)}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -105,7 +105,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
               {/* Section 1: Plateformes (rank 1) */}
               {/* Section 1: Plateformes */}
 <div className="col-span-2 py-12">
-  <h3 className="text-sm font-semibold text-white uppercase tracking-wider px-3 mb-5 font-display">
+  <h3 className="mb-5 px-3 font-heading text-2xl uppercase leading-none tracking-[0.06em] text-white">
     Plateformes
   </h3>
   <ul className="space-y-1.5">
@@ -139,7 +139,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
 
               {/* Section 2: En Vedette — Game Cards (rank 2) */}
                <div className="col-span-6 py-12">
-                <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-5 font-display">
+                <h3 className="mb-5 font-heading text-2xl uppercase leading-none tracking-[0.06em] text-white">
                   En Vedette
                 </h3>
                 <div className="grid grid-cols-4 gap-4">
@@ -171,10 +171,10 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4">
-                    <span className="inline-block bg-secondary text-primary-700 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded mb-2">
+                    <span className="mb-2 inline-block rounded bg-secondary px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary-700">
                       Offre limitée
                     </span>
-                    <h4 className="text-white text-lg font-bold leading-tight mb-1">
+                    <h4 className="text-white text-lg font-semibold leading-tight mb-1">
                       Summer Sale 2026
                     </h4>
                     <p className="text-white/70 text-sm">

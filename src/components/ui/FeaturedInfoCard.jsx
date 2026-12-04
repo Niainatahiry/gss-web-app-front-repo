@@ -96,10 +96,10 @@ function FeaturedInfoCard({
             )}
             {secondaryButtonText && (
               <Button
-                variant="tonal"
+                variant="outline"
                 size="sm"
                 onClick={secondaryButtonAction}
-                className="h-auto py-2 px-3 text-[10px] sm:py-2.5 sm:px-4 sm:text-xs md:py-3 md:px-5 md:text-sm bg-primary-600/40 text-white/60 hover:bg-primary-500/40 hover:text-white"
+                className="h-auto py-2 px-3 text-[10px] sm:py-2.5 sm:px-4 sm:text-xs md:py-3 md:px-5 md:text-sm"
               >
                 {secondaryButtonText}
               </Button>

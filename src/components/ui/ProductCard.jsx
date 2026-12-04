@@ -28,14 +28,14 @@ function ProductCard({
     <Card
       interactive
       radius="sm"
-      className="@container relative w-full aspect-2/3 overflow-hidden group"
+      className="@container relative w-full aspect-[8/13] overflow-hidden group"
     >
       {/* Zone image — 60% de la hauteur, en haut. Les visuels Kinguin sont
           en paysage (1024x896), donc on ne les force plus à remplir tout le
           portrait : le panneau prix occupe le bas. Le cover éditorial n'est
           prioritaire que par défaut ; avec useImageUrl, c'est l'imageUrl qui
           est affichée en premier. */}
-      <div className="absolute inset-x-0 top-0 h-[60%] overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-[54%] overflow-hidden">
         <ImageWithSkeleton
           src={imageSrc}
           alt={productName}
@@ -53,9 +53,11 @@ function ProductCard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-primary-700/70 to-transparent" />
       </div>
 
-      {/* Description Panel — hauteur fixe de 40% de la carte : le titre est
-          ancré en haut, la ligne prix reste en bas. */}
-      <div className="absolute inset-x-0 bottom-0 h-[40%]">
+      {/* Description Panel — hauteur fixe de 46% de la carte : le titre est
+          ancré en haut, la ligne prix reste en bas. La carte est plus haute
+          (8/13) pour que trois lignes de titre + le filet du prix tiennent
+          même sur les cartes étroites. */}
+      <div className="absolute inset-x-0 bottom-0 h-[46%]">
         <ProductInfoPanel
           fill
           productName={productName}

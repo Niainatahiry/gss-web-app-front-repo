@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import { cn } from '../../lib/cn'
 
 function FilterSection({ title, children }) {
   const [open, setOpen] = useState(true)
 
   return (
-    <section className="border-t border-white/10 py-5 first:border-t-0 first:pt-0">
+    <section className="border-t border-tertiary-100/15 py-5 first:border-t-0 first:pt-0">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -17,7 +17,7 @@ function FilterSection({ title, children }) {
         <ChevronDown
           size={18}
           className={cn(
-            'shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70',
+            'shrink-0 text-white/60 transition-transform duration-200 group-hover:text-white/90',
             open && 'rotate-180'
           )}
         />
@@ -30,15 +30,27 @@ function FilterSection({ title, children }) {
 
 function CheckboxRow({ label, count, checked, onChange }) {
   return (
-    <label className="-mx-2 flex cursor-pointer items-center gap-3 rounded-control px-2 py-2.5 font-body text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white">
+    <label className="group -mx-2 flex cursor-pointer items-center gap-3.5 rounded-control px-2 py-3 font-body text-sm text-white/85 transition-colors hover:bg-tertiary-100/10 hover:text-white">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-4 w-4 shrink-0 cursor-pointer accent-secondary"
+        className="peer sr-only"
       />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border bg-tertiary-700/70 transition-colors',
+          'peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/50 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-tertiary-600',
+          checked
+            ? 'border-secondary bg-secondary text-primary-700'
+            : 'border-white/55 text-transparent group-hover:border-white/80'
+        )}
+      >
+        <Check size={16} strokeWidth={3} className="transition-opacity duration-150" />
+      </span>
       <span className="flex-1 leading-snug">{label}</span>
-      <span className="text-xs tabular-nums text-white/40">{count}</span>
+      <span className="text-xs tabular-nums text-white/55">{count}</span>
     </label>
   )
 }
@@ -52,7 +64,7 @@ function SearchFilters({
   className,
 }) {
   return (
-    <div className={cn('rounded-card bg-primary-600/40 p-4 ring-1 ring-white/10', className)}>
+    <div className={cn('rounded-card p-4', className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-body text-lg font-semibold uppercase tracking-wide text-white/90">
           Filtres
@@ -61,7 +73,7 @@ function SearchFilters({
           <button
             type="button"
             onClick={onReset}
-            className="cursor-pointer font-body text-xs text-white/50 transition-colors hover:text-white"
+            className="cursor-pointer font-body text-xs text-white/70 transition-colors hover:text-white"
           >
             Réinitialiser
           </button>
@@ -70,7 +82,7 @@ function SearchFilters({
               type="button"
               onClick={onClose}
               aria-label="Fermer les filtres"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-white/60 transition-colors hover:bg-tertiary-100/15 hover:text-white"
             >
               <X size={18} />
             </button>

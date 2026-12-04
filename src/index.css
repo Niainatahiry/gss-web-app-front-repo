@@ -17,15 +17,19 @@
   --font-weight-extrabold: 800;
   --font-weight-black:   900;
   /* ── Color Variables ── */
-  /* Primary: Main brand color (buttons, links, active states) */
-  --color-primary:         #0B0A1A;
-  --color-primary-100:   #DFDEEB;
-  --color-primary-200:    #B7B5D2;
-  --color-primary-300:   #908DB9;
-  --color-primary-400:   #6B679E;
-  --color-primary-500:   #48457C;
-  --color-primary-600:   #29274A;
-  --color-primary-700:   #0B0A1A;
+  /* Primary: deep petrol. The dark end fills every storefront surface (deep
+     bands, header/footer, cards, menus) and provides the dark text set on the
+     yellow CTA and on the cream search field; the light end carries hairlines.
+     Same hue family as the page canvas (tertiary-550), in a bluer, darker
+     shade. */
+  --color-primary:       #041A20;
+  --color-primary-100:   #D7E4E8;
+  --color-primary-200:   #A6BFC8;
+  --color-primary-300:   #7B9BA7;
+  --color-primary-400:   #507986;
+  --color-primary-500:   #295765;
+  --color-primary-600:   #163640;
+  --color-primary-700:   #041A20;
 
 
 
@@ -46,9 +50,23 @@
   --color-tertiary-300: #0AAEAE;
   --color-tertiary-400: #058685;
   --color-tertiary-500: #035F5E;
-  --color-tertiary-550: #124956; /* Button variant — to test */
+  --color-tertiary-550: #124956; /* page canvas */
   --color-tertiary-600: #013B3B;
   --color-tertiary-700: #001A1A;
+
+  /* ── Semantic surfaces — resolved from the primary ramp ──
+     One hierarchy, four steps: the page canvas (tertiary-550), the deep bands
+     (primary-700), the panels/cards (primary-600), and their raised state
+     (primary-500). Components reference these names instead of the raw step,
+     so a future palette change stays a single edit. */
+  --color-canvas:         var(--color-tertiary-550);
+  --color-surface-deep:   var(--color-primary-700);
+  --color-surface:        var(--color-primary-600);
+  --color-surface-raised: var(--color-primary-500);
+
+  /* Header menus — the same panels, named by intent. */
+  --color-menu-surface: var(--color-surface);
+  --color-menu-raised:  var(--color-surface-raised);
 
   /* ── Radii — semantic, opt-in (does not override Tailwind's scale) ── */
   --radius-control: 10px;  /* buttons, inputs → rounded-control */

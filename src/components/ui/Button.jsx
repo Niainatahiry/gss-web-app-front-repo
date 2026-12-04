@@ -1,5 +1,4 @@
 import { cn } from '../../lib/cn'
-import surface from './surfaces'
 
 /**
  * Design-system button.
@@ -9,10 +8,13 @@ import surface from './surfaces'
  *             copy of the button offset down-right behind the face, so the
  *             control reads as a physical object seen from the front-left.
  *  - tonal    dark filled secondary action
- *  - surface  teal card material — same recipe as the Select trigger
- *  - outline  bordered, on dark surfaces (still the go-to for true ghosts)
+ *  - outline  hairline border + faint white fill — the standard secondary
+ *             action on the dark storefront
  *  - ghost    low-emphasis / nav
  *  - danger   destructive
+ *
+ * Fields (the Select trigger, the in-page search field) use the shared teal
+ * recipe in ./surfaces instead; it is not a button material.
  *
  * Sizes:  sm | md | lg | icon (icon = square, padding-less). Each size also
  *         sets the slab depths (--slab-x / --slab-y) so the base scales with
@@ -37,9 +39,8 @@ const variants = {
     // A yellow ring on a yellow face is invisible; an outer ring would be
     // drawn over the base. Inset stays visible and never fights the slab.
     'focus-visible:ring-white focus-visible:ring-inset focus-visible:ring-offset-0',
-  tonal: 'bg-primary-600 text-white hover:bg-primary-500 hover:shadow-e2',
-  surface,
-  outline: 'border border-white/15 text-white/90 hover:border-white/25 hover:bg-white/5',
+  tonal: 'bg-surface text-white hover:bg-surface-raised hover:shadow-e2',
+  outline: 'border border-white/15 bg-white/5 text-white/90 hover:border-white/25 hover:bg-white/10',
   ghost: 'text-white/90 hover:bg-white/5 hover:text-white',
   danger: 'bg-red-600 text-white hover:bg-red-500 hover:shadow-e2',
 }

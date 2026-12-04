@@ -11,6 +11,7 @@ import LoginPage from './pages/admin/LoginPage';
 import Dashboard from './pages/admin/Dashboard';
 import SupplierProductsPage from './pages/admin/SupplierProductsPage';
 import KinguinOrdersPage from './pages/admin/KinguinOrdersPage';
+import KinguinProductSearchPage from './pages/admin/KinguinProductSearchPage';
 import CatalogPage from './pages/admin/CatalogPage';
 import FamiliesPage from './pages/admin/FamiliesPage';
 import FamilyPage from './pages/admin/FamilyPage';
@@ -69,6 +70,7 @@ const router = createBrowserRouter(
         <Route index element={<Dashboard />} />
         <Route path="supplier-products" element={<SupplierProductsPage />} />
         <Route path="kinguin-orders" element={<KinguinOrdersPage />} />
+        <Route path="kinguin-orders/products" element={<KinguinProductSearchPage />} />
         <Route path="families" element={<FamiliesPage />} />
         <Route path="families/new" element={<FamilyPage />} />
         <Route path="families/:id" element={<FamilyPage />} />

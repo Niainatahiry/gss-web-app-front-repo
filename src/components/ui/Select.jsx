@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn'
 import surface from './surfaces'
 
 /**
- * Select primitive — Radix for behaviour/a11y, card surface for the UI.
+ * Select primitive — Radix for behaviour/a11y, outline field styling by default.
  *
  *   <Select
  *     aria-label="Trier par"
@@ -12,20 +12,22 @@ import surface from './surfaces'
  *     onValueChange={setSort}
  *     options={SORT_OPTIONS}   // [{ id, label }]
  *     size="sm"                // sm | md
- *     variant="surface"        // surface | outline
+ *     variant="outline"        // outline (default) | surface
  *   />
  *
  * Radix gives: keyboard (↑/↓, Home/End, type-ahead, Esc, Tab), focus
  * management, portal rendering and ARIA wiring.
  *
- * Visual language: the shared `surface` recipe (see surfaces.js) — teal card
- * face, discreet yellow wash in the corner, hairline ring, soft elevation.
- * A select is a field, not a CTA, so it never gets the primary slab; the only
- * saturated yellow here is the checked mark inside the panel.
+ * Visual language: the default trigger is the outlined field used by the
+ * edition picker on the product page — hairline border, transparent face and
+ * a yellow focus ring. The teal `surface` recipe (see surfaces.js) stays
+ * opt-in for a filled field; it is not the standard, so the yellow CTA keeps
+ * the only saturated fill on the view.
  *
- * Text sits at full white: white on tertiary-400 is ≈ 4.4:1, so a /60 tint
- * would fall well below AA. The placeholder keeps the tint (it is not
- * essential content and the label above it carries the meaning).
+ * On the surface variant, text sits at full white: white on tertiary-400 is
+ * ≈ 4.4:1, so a /60 tint would fall well below AA. The placeholder keeps the
+ * tint (it is not essential content and the label above it carries the
+ * meaning).
  */
 
 const sizes = {
@@ -61,7 +63,7 @@ function Select({
   onValueChange,
   options = [],
   size = 'sm',
-  variant = 'surface',
+  variant = 'outline',
   placeholder = 'Sélectionner…',
   className,
   disabled = false,

@@ -104,7 +104,7 @@ function Footer() {
   return (
     <footer
       aria-labelledby="footer-heading"
-      className="relative isolate overflow-hidden bg-primary-700/60 font-body text-white/90 backdrop-blur-xl"
+      className="relative isolate overflow-hidden bg-surface-deep/80 font-body text-white/90 backdrop-blur-xl"
     >
       {/* Large cropped brand mark peeking from the bottom-right corner. */}
       <div

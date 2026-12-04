@@ -44,7 +44,7 @@ function Card({
   return (
     <Tag
       className={cn(
-        'bg-primary-600/80 ring-1 ring-white/10',
+        'bg-surface ring-1 ring-white/10',
         radii[radius],
         elevations[elevation],
         interactive &&

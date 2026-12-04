@@ -22,7 +22,7 @@ function UserAvatar({
   // Déconnecté → icône User minimaliste dans un cercle
   if (!username) {
     return (
-      <div className=" rounded-full bg-primary-600 flex items-center justify-center">
+      <div className=" rounded-full bg-surface flex items-center justify-center">
         <User size={18} strokeWidth={2} className="text-white/90" />
         <span>se connecter</span>
       </div>

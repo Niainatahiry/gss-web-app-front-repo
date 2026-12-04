@@ -95,6 +95,11 @@ function ProductInformation({ item, editions = [], onEditionChange }) {
         : null,
   }
 
+  // Purchasing requires both stock and a price: the price slot renders
+  // "Indisponible" whenever `product.price` is null, so the controls follow
+  // the same availability instead of defaulting to enabled while loading.
+  const canPurchase = inStock && product.price != null
+
   const editionOptions = editions.map((edition) => ({
     id: String(edition.id),
     label: editionLabel(edition),
@@ -245,16 +250,18 @@ function ProductInformation({ item, editions = [], onEditionChange }) {
       ========================== */}
       <div className="flex items-end gap-4 mt-8 justify-between">
 
-        {/* Discount */}
+        {/* Discount — same scale as the home-hero badge (Hero.jsx). The badge
+            is information, not an action, so it must stay well below the
+            primary CTA's height instead of tying it. */}
         {product.discount && (
           <span className="
             shrink-0
-            px-6
-            py-3
+            px-2.5
+            py-1
             rounded-sm
             bg-secondary
-            text-tertiary-500
-            text-xl
+            text-secondary-700
+            text-sm
             font-bold
           ">
             {product.discount}
@@ -302,18 +309,18 @@ function ProductInformation({ item, editions = [], onEditionChange }) {
       <div className="flex gap-2 mt-3">
 
         {/* Buy */}
-        <Button variant="primary" size="lg" className="flex-1" disabled={!inStock}>
+        <Button variant="primary" size="lg" className="flex-1" disabled={!canPurchase}>
           {inStock ? 'Acheter' : 'Rupture de stock'}
         </Button>
 
 
-        {/* Add to cart — the teal `surface` material, like the Filtres button
-            and the select trigger, so secondary actions share one treatment. */}
+        {/* Add to cart — bordered secondary, so the yellow primary keeps the
+            only filled action on the page. */}
         <IconButton
-          variant="surface"
+          variant="outline"
           aria-label="Ajouter au panier"
           className="h-13 w-13 shrink-0"
-          disabled={!inStock}
+          disabled={!canPurchase}
         >
           <ShoppingCartPlus size={19} />
         </IconButton>
@@ -324,7 +331,7 @@ function ProductInformation({ item, editions = [], onEditionChange }) {
       {/* =========================
           WISHLIST
       ========================== */}
-      <Button variant="surface" size="lg" className="mt-3 w-full">
+      <Button variant="outline" size="lg" className="mt-3 w-full">
         <Heart size={18} />
 
         Wishlist

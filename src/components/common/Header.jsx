@@ -101,7 +101,7 @@ function Header() {
       className={cn(
         'fixed w-full top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter] duration-200',
         hasOpenPanel && 'transition-none',
-        isTransparent ? 'bg-transparent' : 'bg-primary-700/60 backdrop-blur-xl'
+        isTransparent ? 'bg-transparent' : 'bg-surface-deep/80 backdrop-blur-xl'
       )}
       onPointerEnter={pauseHeroAutoplay}
       onPointerLeave={resumeHeroAutoplay}
@@ -194,26 +194,26 @@ function Header() {
             </button>
 
             {isUserMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-primary-600 rounded-card border border-primary-400 shadow-e4 overflow-hidden z-50">
+              <div className="absolute right-0 top-full mt-2 w-48 bg-menu-surface rounded-card border border-primary-400 shadow-e4 overflow-hidden z-50">
                 <div className="py-1">
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-menu-raised transition-colors"
                   >
                     Mon profil
                   </a>
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-menu-raised transition-colors"
                   >
                     Mes achats
                   </a>
 
                   <a
                     href="#"
-                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-primary-500 transition-colors"
+                    className="block px-4 py-2.5 text-sm text-white/90 hover:bg-menu-raised transition-colors"
                   >
                     Paramètres
                   </a>
@@ -224,7 +224,7 @@ function Header() {
                     variant="ghost"
                     shape="none"
                     onClick={handleLogout}
-                    className="w-full justify-start rounded-none px-4 py-2.5 text-sm text-red-400 hover:bg-primary-500 hover:text-red-400"
+                    className="w-full justify-start rounded-none px-4 py-2.5 text-sm text-red-400 hover:bg-menu-raised hover:text-red-400"
                   >
                     Se déconnecter
                   </Button>
@@ -296,7 +296,7 @@ function Header() {
 
   {/* ==================== MOBILE NAVIGATION ==================== */}
   {isNavMenuOpen && (
-    <div className="lg:hidden absolute top-full left-0 right-0 bg-primary-700/95 backdrop-blur-xl border-b border-primary-100/10 shadow-e4">
+    <div className="lg:hidden absolute top-full left-0 right-0 bg-surface-deep/95 backdrop-blur-xl border-b border-primary-100/10 shadow-e4">
 
       <div className="px-4 py-6 font-body">
 

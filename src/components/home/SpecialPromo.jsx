@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import GameCardThirdType from '../ui/GameCardThirdType'
 import CarouselDots from '../ui/CarouselDots'
+import ImageWithSkeleton from '../ui/ImageWithSkeleton'
 import { cn } from '../../lib/cn'
 import { specialPromotions } from '../../data/promotions'
 
@@ -34,18 +35,26 @@ function getPromotionTitle(promo) {
   return promo.editions[0]?.productName ?? 'cette promotion'
 }
 
+/**
+ * Every promo banner is the same 1920 × 279 strip (FC27 is 4 px shorter).
+ * Reserving that ratio keeps the cards below from jumping when the picture
+ * lands; the shared skeleton fades the image in on top of the reserved frame.
+ */
 function PromotionBanner({ banner, eager = false }) {
   return (
     <a
       href={banner.href}
       className="group block w-full overflow-hidden rounded-sm"
     >
-      <img
+      <ImageWithSkeleton
         src={banner.image}
         alt={banner.alt}
+        width={1920}
+        height={279}
         loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+        fetchPriority={eager ? 'high' : 'auto'}
+        containerClassName="aspect-[1920/279] w-full"
+        className="transition-[opacity,transform] duration-500 group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
       />
     </a>
   )

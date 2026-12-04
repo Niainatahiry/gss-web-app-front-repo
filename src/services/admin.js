@@ -217,6 +217,25 @@ export async function searchKinguinProducts(params = {}) {
   return data
 }
 
+export async function getKinguinPlatforms(environment) {
+  const { data } = await api.get('/admin/kinguin-orders/platforms', {
+    params: environment ? { environment } : undefined,
+  })
+  return data
+}
+
+export async function getKinguinRegions(environment) {
+  const { data } = await api.get('/admin/kinguin-orders/regions', {
+    params: environment ? { environment } : undefined,
+  })
+  return data
+}
+
+export async function getKinguinCountries() {
+  const { data } = await api.get('/admin/kinguin-orders/countries')
+  return data
+}
+
 export async function createKinguinOrder(payload) {
   const { data } = await api.post('/admin/kinguin-orders', payload)
   return data

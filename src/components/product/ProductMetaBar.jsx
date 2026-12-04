@@ -99,7 +99,7 @@ function ProductMetaBar({
         className={cn(
           'pointer-events-none absolute right-0 top-full z-20 mt-2',
           'w-max max-w-56 rounded-control border border-white/10',
-          'bg-primary-600 px-3 py-1.5 text-center text-xs font-medium',
+          'bg-surface px-3 py-1.5 text-center text-xs font-medium',
           'leading-snug text-white/90 shadow-e3',
           'opacity-0 transition-opacity duration-150 ease-material',
           'delay-0 peer-hover:opacity-100 peer-hover:delay-500',

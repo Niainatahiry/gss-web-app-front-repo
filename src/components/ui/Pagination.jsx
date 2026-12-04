@@ -11,7 +11,7 @@ function Pagination({ page, totalPages, onChange, className }) {
       className={cn('mt-8 flex flex-wrap items-center justify-center gap-3', className)}
     >
       <Button
-        variant="surface"
+        variant="outline"
         size="md"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
@@ -25,7 +25,7 @@ function Pagination({ page, totalPages, onChange, className }) {
       </span>
 
       <Button
-        variant="surface"
+        variant="outline"
         size="md"
         disabled={page >= totalPages}
         onClick={() => onChange(page + 1)}

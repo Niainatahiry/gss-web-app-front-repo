@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Copy, ExternalLink, KeyRound, RefreshCw, Search, ShoppingCart } from 'lucide-react'
 import {
   createKinguinOrder,
@@ -67,6 +68,11 @@ function balanceLabel(meta) {
 }
 
 export default function KinguinOrdersPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Captured once: the selection state is cleared right after being consumed.
+  const [requestedEnvironment] = useState(() => location.state?.environment ?? null)
+
   const [meta, setMeta] = useState(null)
   const [environment, setEnvironment] = useState('')
   const [orders, setOrders] = useState({ items: [], totalItems: 0, pageSize: 30, page: 1 })
@@ -75,11 +81,6 @@ export default function KinguinOrdersPage() {
   const [statusFilter, setStatusFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-
-  const [searchTerm, setSearchTerm] = useState('')
-  const [searching, setSearching] = useState(false)
-  const [products, setProducts] = useState([])
-  const [productsError, setProductsError] = useState(null)
 
   const [buyForm, setBuyForm] = useState(EMPTY_BUY_FORM)
   const [offers, setOffers] = useState([])
@@ -100,22 +101,47 @@ export default function KinguinOrdersPage() {
   useEffect(() => {
     let cancelled = false
 
-    getKinguinOrderMeta()
+    getKinguinOrderMeta(requestedEnvironment ?? undefined)
       .then((result) => {
         if (cancelled) return
         setMeta(result)
-        setEnvironment(result.environment ?? result.defaultEnvironment ?? 'sandbox')
+        setEnvironment(requestedEnvironment ?? result.environment ?? result.defaultEnvironment ?? 'sandbox')
       })
       .catch(() => {
         if (cancelled) return
         setMeta({ balanceError: 'API indisponible' })
-        setEnvironment('sandbox')
+        setEnvironment(requestedEnvironment ?? 'sandbox')
       })
 
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [requestedEnvironment])
+
+  /* ---------------------------------------------------------------- *
+   * Product selected from the dedicated catalogue page.
+   * ---------------------------------------------------------------- */
+  useEffect(() => {
+    const selection = location.state?.kinguinSelection
+    if (!selection) return
+
+    const textOffers = (selection.offers ?? []).filter((offer) => Number(offer.textQty ?? 0) > 0)
+    const offer = textOffers.find((candidate) => candidate.offerId === selection.offerId)
+      ?? textOffers[0]
+      ?? null
+
+    setOffers(textOffers)
+    setBuyForm({
+      productId: selection.productId ?? '',
+      offerId: offer?.offerId ?? '',
+      qty: '1',
+      name: selection.name ?? '',
+      price: offer?.price ?? selection.price ?? null,
+    })
+    setBuyError(null)
+
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   const loadMeta = useCallback(async (target) => {
     try {
@@ -154,47 +180,10 @@ export default function KinguinOrdersPage() {
 
     setEnvironment(next)
     setPage(1)
-    setProducts([])
-    setProductsError(null)
-    setSearchTerm('')
     setBuyForm(EMPTY_BUY_FORM)
     setOffers([])
     setBuyError(null)
     loadMeta(next)
-  }
-
-  const filteredProducts = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase()
-    if (!term) return products
-    return products.filter((product) => String(product.name ?? '').toLowerCase().includes(term))
-  }, [products, searchTerm])
-
-  async function searchProducts() {
-    setSearching(true)
-    setProductsError(null)
-    try {
-      const result = await searchKinguinProducts({ limit: 20, environment })
-      setProducts(result.items ?? [])
-      if (result.error) setProductsError(result.error)
-    } catch (error) {
-      setProductsError(error.response?.data?.error ?? 'Recherche impossible.')
-      setProducts([])
-    } finally {
-      setSearching(false)
-    }
-  }
-
-  function chooseProduct(product) {
-    const textOffers = (product.offers ?? []).filter((offer) => Number(offer.textQty ?? 0) > 0)
-    setOffers(textOffers)
-    setBuyForm({
-      productId: product.productId ?? '',
-      offerId: '',
-      qty: '1',
-      name: product.name ?? '',
-      price: product.price ?? null,
-    })
-    setBuyError(null)
   }
 
   async function openConfirm() {
@@ -213,16 +202,46 @@ export default function KinguinOrdersPage() {
         return
       }
 
+      const qty = Number(buyForm.qty) || 1
       const textOffers = (product.offers ?? []).filter((offer) => Number(offer.textQty ?? 0) > 0)
       setOffers(textOffers)
 
-      let price = product.price ?? null
-      if (buyForm.offerId) {
-        const offer = textOffers.find((candidate) => candidate.offerId === buyForm.offerId)
-        if (offer) price = offer.price
+      let offer = buyForm.offerId
+        ? textOffers.find((candidate) => candidate.offerId === buyForm.offerId) ?? null
+        : null
+
+      if (buyForm.offerId && !offer) {
+        setBuyError('Cette offre n’a plus de stock texte. Choisis une autre offre.')
+        return
       }
 
-      setBuyForm((current) => ({ ...current, name: product.name ?? current.name, price }))
+      if (!offer && textOffers.length > 0) {
+        // Kinguin only uses the cheapest offer when offerId is omitted, and it
+        // may not have text stock. Preselect the cheapest text offer instead.
+        offer = textOffers.find((candidate) => Number(candidate.textQty ?? 0) >= qty) ?? null
+        if (!offer) {
+          setBuyError(`Aucune offre texte ne contient ${qty} clé(s) pour ce produit.`)
+          return
+        }
+      }
+
+      if (offer && Number(offer.textQty ?? 0) < qty) {
+        setBuyError(`Cette offre ne contient que ${offer.textQty ?? 0} clé(s) texte pour ${qty} demandée(s).`)
+        return
+      }
+
+      if (!offer && Number(product.textQty ?? 0) < qty) {
+        setBuyError('Pas assez de clés texte pour ce produit.')
+        return
+      }
+
+      const price = offer?.price ?? product.price ?? null
+      setBuyForm((current) => ({
+        ...current,
+        offerId: offer?.offerId ?? '',
+        name: product.name ?? current.name,
+        price,
+      }))
       setConfirmOpen(true)
     } catch (error) {
       setBuyError(error.response?.data?.error ?? 'Impossible de vérifier le produit chez Kinguin.')
@@ -315,7 +334,12 @@ export default function KinguinOrdersPage() {
     }
   }
 
-  const total = buyForm.price !== null ? Number(buyForm.price) * (Number(buyForm.qty) || 1) : null
+  const qtyRequested = Number(buyForm.qty) || 1
+  const selectedOffer = offers.find((offer) => offer.offerId === buyForm.offerId) ?? null
+  const stockWarning = selectedOffer && Number(selectedOffer.textQty ?? 0) < qtyRequested
+    ? `Cette offre ne contient que ${selectedOffer.textQty ?? 0} clé(s) texte pour ${qtyRequested} demandée(s).`
+    : null
+  const total = buyForm.price !== null ? Number(buyForm.price) * qtyRequested : null
 
   return (
     <div>
@@ -370,70 +394,22 @@ export default function KinguinOrdersPage() {
               Le prix est revérifié au moment de la confirmation.
             </p>
           </div>
-          <Button variant="secondary" onClick={searchProducts} disabled={searching}>
+          <Button
+            variant="secondary"
+            onClick={() => navigate(
+              `/admin/kinguin-orders/products?environment=${encodeURIComponent(environment)}`,
+              { state: { environment } },
+            )}
+          >
             <Search size={16} />
-            {searching ? 'Recherche…' : 'Lister les produits in-stock'}
+            Parcourir le catalogue Kinguin
           </Button>
         </div>
 
-        {productsError && (
-          <p className="mt-3 rounded-control bg-red-50 px-3 py-2 font-body text-sm text-red-700">
-            {productsError}
-          </p>
-        )}
-
-        {products.length > 0 && (
-          <div className="mt-4">
-            <Field label="Filtrer par nom">
-              <Input
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="ex. Elden Ring…"
-              />
-            </Field>
-
-            <div className="mt-3 max-h-64 overflow-y-auto rounded-control ring-1 ring-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 font-body text-sm">
-                <thead className="sticky top-0 bg-slate-50">
-                  <tr>
-                    <Th>Produit</Th>
-                    <Th>Prix</Th>
-                    <Th>Clés texte</Th>
-                    <Th />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {filteredProducts.map((product) => (
-                    <tr key={product.productId} className="hover:bg-slate-50">
-                      <Td>
-                        <div className="max-w-md">
-                          <p className="truncate text-slate-900">{product.name}</p>
-                          <p className="font-mono text-[11px] text-slate-500">{product.productId}</p>
-                        </div>
-                      </Td>
-                      <Td>{formatEur(product.price)}</Td>
-                      <Td>{product.textQty ?? 0}</Td>
-                      <Td>
-                        <Button
-                          variant="outline"
-                          onClick={() => chooseProduct(product)}
-                          disabled={Number(product.textQty ?? 0) < 1}
-                        >
-                          Choisir
-                        </Button>
-                      </Td>
-                    </tr>
-                  ))}
-                  {filteredProducts.length === 0 && (
-                    <tr>
-                      <Td className="text-slate-500">Aucun produit pour ce filtre.</Td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+        <p className="mt-3 font-body text-sm text-slate-500">
+          Recherche dans tout le catalogue in-stock (pagination et filtres), puis sélectionne le
+          produit et l’offre texte à acheter. Le prix est revérifié au moment de la confirmation.
+        </p>
 
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           <Field label="productId Kinguin" className="md:col-span-2">
@@ -462,7 +438,7 @@ export default function KinguinOrdersPage() {
                   }))
                 }}
               >
-                <option value="">Moins chère (auto)</option>
+                <option value="">Automatique (offre la moins chère)</option>
                 {offers.map((offer) => (
                   <option key={offer.offerId} value={offer.offerId}>
                     {formatEur(offer.price)} · {offer.textQty} clés
@@ -499,6 +475,12 @@ export default function KinguinOrdersPage() {
             )}
             {buyForm.offerId && <span className="font-mono text-[11px] text-slate-500">{buyForm.offerId}</span>}
           </div>
+        )}
+
+        {stockWarning && (
+          <p className="mt-3 rounded-control bg-amber-50 px-3 py-2 font-body text-sm text-amber-700">
+            {stockWarning}
+          </p>
         )}
 
         {buyError && (

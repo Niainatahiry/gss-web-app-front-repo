@@ -18,7 +18,7 @@ function ProductFamilyBundles({ bundles = [], onProductSelect }) {
             key={bundle.id}
             to={bundle.url}
             onClick={(event) => handleProductLinkClick(event, bundle, onProductSelect)}
-            className="group flex gap-3 rounded-card bg-primary-600/40 p-3 ring-1 ring-white/10 transition-colors hover:bg-primary-600/60"
+            className="group flex gap-3 rounded-card bg-surface p-3 ring-1 ring-white/10 transition-colors hover:bg-surface-raised"
           >
             <img
               src={bundle.thumbnailUrl ?? bundle.imageUrl}
