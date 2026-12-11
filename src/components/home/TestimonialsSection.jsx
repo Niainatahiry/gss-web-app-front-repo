@@ -258,7 +258,7 @@ function TestimonialsSection() {
                   onClick={() => scrollByCard(-1)}
                   disabled={atStart}
                   aria-label="Avis précédents"
-                  className="absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 rounded-full border border-white/10 bg-surface-deep/85 backdrop-blur hover:bg-surface lg:-left-10 lg:inline-flex xl:-left-12"
+                  className="absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 rounded-full border border-white/10 bg-surface-deep/90 hover:bg-surface lg:-left-10 lg:inline-flex xl:-left-12"
                 >
                   <ChevronLeft size={18} strokeWidth={2} />
                 </IconButton>
@@ -268,7 +268,7 @@ function TestimonialsSection() {
                   onClick={() => scrollByCard(1)}
                   disabled={atEnd}
                   aria-label="Avis suivants"
-                  className="absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 rounded-full border border-white/10 bg-surface-deep/85 backdrop-blur hover:bg-surface lg:-right-6 lg:inline-flex xl:right-1"
+                  className="absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 rounded-full border border-white/10 bg-surface-deep/90 hover:bg-surface lg:-right-6 lg:inline-flex xl:right-1"
                 >
                   <ChevronRight size={18} strokeWidth={2} />
                 </IconButton>

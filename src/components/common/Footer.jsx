@@ -31,14 +31,14 @@ const PLATFORM_LINKS = [
 const ACCOUNT_LINKS = [
   { label: 'Se connecter', to: '/auth' },
   { label: 'Créer un compte', to: '/auth?mode=register' },
-  { label: 'Mon panier', to: '/cart' },
+  { label: 'Mon panier', to: '/checkout?etape=panier' },
 ]
 
 const linkClass =
   'group inline-flex items-center gap-2 rounded-sm font-body text-sm text-white/65 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700'
 
 const dashClass =
-  'h-px w-0 bg-secondary transition-all duration-200 group-hover:w-3'
+  'h-px w-0 bg-secondary transition-[width] duration-200 group-hover:w-3'
 
 function FacebookIcon({ className }) {
   return (
@@ -104,7 +104,7 @@ function Footer() {
   return (
     <footer
       aria-labelledby="footer-heading"
-      className="relative isolate overflow-hidden bg-surface-deep/80 font-body text-white/90 backdrop-blur-xl"
+      className="relative isolate overflow-hidden bg-surface-deep/95 font-body text-white/90"
     >
       {/* Large cropped brand mark peeking from the bottom-right corner. */}
       <div
@@ -134,7 +134,7 @@ function Footer() {
               <span className="block">jeu t'attend.</span>
             </h2>
 
-            <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.26em] text-white/45">
+            <p className="mt-5 font-display font-medium text-[10px] uppercase tracking-[0.24em] text-white/45">
               Jeux vidéo · Madagascar
             </p>
 
@@ -146,7 +146,7 @@ function Footer() {
             <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/search"
-                className="group inline-flex h-13 items-center justify-center gap-2 rounded-control bg-secondary px-6 font-body text-sm font-semibold text-secondary-700 shadow-slab [--slab-x:3px] [--slab-y:5px] transition-all duration-200 ease-material hover:bg-secondary-100 active:translate-y-px active:[--slab-x:0px] active:[--slab-y:0px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+                className="group inline-flex h-13 items-center justify-center gap-2 rounded-control bg-secondary px-6 font-body text-sm font-semibold text-secondary-700 shadow-slab [--slab-x:3px] [--slab-y:5px] transition-[background-color,transform] duration-200 ease-material hover:bg-secondary-100 active:translate-y-px active:[--slab-x:0px] active:[--slab-y:0px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
               >
                 Explorer la boutique
                 <ArrowUpRight
@@ -179,11 +179,11 @@ function Footer() {
         {/* ── Legal bar ───────────────────────────────────────────────── */}
         <div className="relative z-10 flex flex-col gap-5 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+            <p className="font-display font-medium text-[10px] uppercase tracking-[0.16em] text-white/35">
               © 2026 GSS — Tous droits réservés.
             </p>
             <span aria-hidden="true" className="hidden h-3 w-px bg-white/10 sm:block" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+            <p className="font-display font-medium text-[10px] uppercase tracking-[0.16em] text-white/35">
               Conçu à Madagascar
             </p>
           </div>
@@ -211,7 +211,7 @@ function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="ml-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/55 transition-colors duration-200 hover:border-secondary/40 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary sm:ml-2"
+              className="ml-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-display font-medium text-[9px] uppercase tracking-[0.14em] text-white/55 transition-colors duration-200 hover:border-secondary/40 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary sm:ml-2"
             >
               Haut de page
               <ArrowUp size={12} strokeWidth={2.5} aria-hidden="true" />

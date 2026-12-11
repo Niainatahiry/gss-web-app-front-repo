@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import logoSrc from '../../assets/logos/gss-logo-with-white-text.png'
 import logoMobile from '../../assets/logos/gss-logo-transparent-for-dark-background.png'
 import ShoppingCart from '../ui/ShoppingCart'
+import CartDrawer from '../cart/CartDrawer'
 import UserAvatar from '../ui/UserAvatar'
 import { Search, Menu, X, User } from 'lucide-react'
 import BrowseDropdown from '../ui/BrowseDropdown'
@@ -12,6 +13,7 @@ import SearchBar from '../ui/SearchBar'
 import TopUpDropdown from '../ui/TopUpDropdown'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { pauseHeroAutoplay, resumeHeroAutoplay } from '../../utils/heroAutoplay'
+import { useCart } from '../../context/cartContext'
 import { cn } from '../../lib/cn'
 
 function Header() {
@@ -20,7 +22,9 @@ function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isBrowseOpen, setIsBrowseOpen] = useState(false)
   const [isTopUpOpen, setIsTopUpOpen] = useState(false)
+  const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const { itemCount } = useCart()
   const searchToggleRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -50,7 +54,16 @@ function Header() {
     if (open) setIsBrowseOpen(false)
   }, [])
 
-  const hasOpenPanel = isBrowseOpen || isTopUpOpen || isNavMenuOpen || isSearchOpen
+  const handleCartOpen = useCallback(() => {
+    setIsBrowseOpen(false)
+    setIsTopUpOpen(false)
+    setIsNavMenuOpen(false)
+    setIsSearchOpen(false)
+    setIsCartOpen(true)
+  }, [])
+
+  const hasOpenPanel =
+    isBrowseOpen || isTopUpOpen || isNavMenuOpen || isSearchOpen || isCartOpen
   const isTransparent = isHomePage && isAtTop && !hasOpenPanel
 
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -97,11 +110,12 @@ function Header() {
   ]
 
   return (
+    <>
     <header
       className={cn(
-        'fixed w-full top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter] duration-200',
+        'fixed w-full top-0 left-0 right-0 z-50 transition-colors duration-200',
         hasOpenPanel && 'transition-none',
-        isTransparent ? 'bg-transparent' : 'bg-surface-deep/80 backdrop-blur-xl'
+        isTransparent ? 'bg-transparent' : 'bg-surface-deep'
       )}
       onPointerEnter={pauseHeroAutoplay}
       onPointerLeave={resumeHeroAutoplay}
@@ -176,7 +190,11 @@ function Header() {
       </IconButton>
 
       <div className="shopping-cart">
-        <ShoppingCart />
+        <ShoppingCart
+          count={itemCount}
+          onClick={handleCartOpen}
+          expanded={isCartOpen}
+        />
       </div>
 
       <div className="user-avatar-container">
@@ -296,7 +314,7 @@ function Header() {
 
   {/* ==================== MOBILE NAVIGATION ==================== */}
   {isNavMenuOpen && (
-    <div className="lg:hidden absolute top-full left-0 right-0 bg-surface-deep/95 backdrop-blur-xl border-b border-primary-100/10 shadow-e4">
+    <div className="lg:hidden absolute top-full left-0 right-0 bg-menu-surface border-b border-primary-100/10 shadow-e4">
 
       <div className="px-4 py-6 font-body">
 
@@ -320,7 +338,15 @@ function Header() {
     </div>
   )}
 
-</header>
+    </header>
+
+    {/* Rendered as a sibling of the fixed header so the sheet escapes the
+        header's stacking context and can sit above every other panel. */}
+    <CartDrawer
+      open={isCartOpen}
+      onClose={() => setIsCartOpen(false)}
+    />
+    </>
   )
 }
 

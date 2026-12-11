@@ -48,7 +48,7 @@ function Card({
         radii[radius],
         elevations[elevation],
         interactive &&
-          'cursor-pointer transition-all duration-300 ease-material hover:-translate-y-0.5 hover:shadow-e4 hover:ring-white/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+          'cursor-pointer transition-transform duration-300 ease-material hover:-translate-y-0.5 hover:shadow-e4 hover:ring-white/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         className
       )}
       {...props}

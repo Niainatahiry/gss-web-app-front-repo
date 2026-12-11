@@ -1,6 +1,7 @@
 import { Outlet, useMatches } from 'react-router-dom';
 import Header from '../../components/common/Header';
 import Footer from '../../components/common/Footer';
+import CartProvider from '../../context/CartProvider';
 import { SPACING } from './layoutSpacing';
 
 /**
@@ -31,14 +32,16 @@ export default function UserLayout() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <Header />
-      <main className="flex-1">
-        {spacing.top && <div className={spacing.top} />}
-        <Outlet />
-        {spacing.bottom && <div className={spacing.bottom} />}
-      </main>
-      <Footer />
-    </div>
+    <CartProvider>
+      <div className="flex min-h-dvh flex-col">
+        <Header />
+        <main className="flex-1">
+          {spacing.top && <div className={spacing.top} />}
+          <Outlet />
+          {spacing.bottom && <div className={spacing.bottom} />}
+        </main>
+        <Footer />
+      </div>
+    </CartProvider>
   );
 }

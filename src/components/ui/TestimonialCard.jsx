@@ -24,7 +24,7 @@ function TestimonialCard({ data, index = 0, fluid = false }) {
     >
 
       {/* Bubble */}
-      <div className="relative flex flex-1 flex-col rounded-card bg-tertiary-400 p-6 shadow-e2 ring-1 ring-white/10 transition-all duration-300 ease-material group-hover:-translate-y-1 group-hover:shadow-e3 group-hover:ring-white/20 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+      <div className="relative flex flex-1 flex-col rounded-card bg-tertiary-400 p-6 shadow-e2 ring-1 ring-white/10 transition-transform duration-300 ease-material group-hover:-translate-y-1 group-hover:shadow-e3 group-hover:ring-white/20 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
 
         {/* Decorative wash — clipped so it never leaks past the rounded corners */}
         <div
@@ -43,7 +43,7 @@ function TestimonialCard({ data, index = 0, fluid = false }) {
               className="text-xl text-white/30"
             />
 
-            <span className="font-mono text-[10px] tracking-[0.2em] text-white/35">
+            <span className="font-display font-medium text-[10px] tracking-[0.18em] text-white/35">
               {String(index + 1).padStart(2, '0')}
             </span>
           </div>

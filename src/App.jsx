@@ -24,6 +24,7 @@ import ProductPage from './pages/user/ProductPage';
 import ProductRedirectPage from './pages/user/ProductRedirectPage';
 import FamilyRedirectPage from './pages/user/FamilyRedirectPage';
 import CartPage from './pages/user/CartPage';
+import CheckoutPage from './pages/user/CheckoutPage';
 import AuthPage from './pages/user/AuthPage';
 import DebugOverlay from './components/debug/DebugOverlay';
 import { SPACING } from './pages/user/layoutSpacing';
@@ -59,6 +60,11 @@ const router = createBrowserRouter(
           handle={{ spacing: SPACING.header }}
         />
         <Route path="/cart" element={<CartPage />} handle={{ spacing: SPACING.header }} />
+        <Route
+          path="/checkout"
+          element={<CheckoutPage />}
+          handle={{ spacing: SPACING.headerWithFooterGapCompact }}
+        />
       </Route>
 
       {/* Auth : page dédiée (logo du header, pied de page légal propre) */}

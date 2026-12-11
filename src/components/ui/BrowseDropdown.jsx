@@ -122,7 +122,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
           text-white/70
           hover:text-white
           hover:bg-white/5
-          transition-all
+          transition-colors
         "
       >
         <platform.Icon
@@ -171,7 +171,7 @@ function BrowseDropdown({ isOpen, onOpenChange }) {
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4">
-                    <span className="mb-2 inline-block rounded bg-secondary px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary-700">
+                    <span className="mb-2 inline-block rounded bg-secondary px-2 py-1 font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-primary-700">
                       Offre limitée
                     </span>
                     <h4 className="text-white text-lg font-semibold leading-tight mb-1">

@@ -205,7 +205,7 @@ function ProductMediaGallery({ screenshots, productName, loading = false }) {
                 absolute left-2 top-1/2 z-10 size-14
                 -translate-x-14 -translate-y-1/2
                 text-white hover:bg-transparent active:scale-100
-                opacity-0 transition-all duration-300 ease-material
+                opacity-0 transition-[transform,opacity] duration-300 ease-material
                 group-hover:translate-x-0 group-hover:opacity-100
                 focus-visible:translate-x-0 focus-visible:opacity-100
                 [@media(hover:none)]:translate-x-0
@@ -228,7 +228,7 @@ function ProductMediaGallery({ screenshots, productName, loading = false }) {
                 absolute right-2 top-1/2 z-10 size-14
                 translate-x-14 -translate-y-1/2
                 text-white hover:bg-transparent active:scale-100
-                opacity-0 transition-all duration-300 ease-material
+                opacity-0 transition-[transform,opacity] duration-300 ease-material
                 group-hover:translate-x-0 group-hover:opacity-100
                 focus-visible:translate-x-0 focus-visible:opacity-100
                 [@media(hover:none)]:translate-x-0
@@ -285,7 +285,7 @@ function ProductMediaGallery({ screenshots, productName, loading = false }) {
                         overflow-hidden
                         rounded-md
                         cursor-pointer
-                        transition-all
+                        transition-opacity
                         ${
                           activeIndex === actualIndex
                             ? 'ring-2 ring-secondary'

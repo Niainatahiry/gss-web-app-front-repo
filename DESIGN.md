@@ -171,8 +171,9 @@ signals rather than variations in weight.
   and promotional headlines — anything that should read as product furniture.
 - **Heading:** Bebas Neue is reserved for compact page titles and hero-scale
   statements; it is not a body or label face.
-- **Mono:** Space Mono is reserved for metadata, timestamps, and uppercase micro
-  labels with wide tracking.
+- **Mono:** Space Mono is reserved for technical admin identifiers (IDs,
+  references, serial keys) and the debug overlay. Storefront micro-labels use
+  BDO Grotesk instead.
 
 Weights are applied through the named weight tokens rather than raw numbers, so a
 single change rebalances the whole interface.
@@ -227,8 +228,9 @@ The teal surface material belongs to the in-page search field, which draws from
 the shared recipe. Selects use the bordered outline trigger by default — the
 same treatment as the edition picker on the product page — so they stay quieter
 than the yellow CTA. The material is a field one, not an action one — a filled
-teal button would compete with the yellow primary. The header mega-menus use the
-deep-petrol panel surface, and the promo card inside keeps the bright tertiary
+teal button would compete with the yellow primary. The header mega-menus use the deep-petrol panel surface, and so do the side
+drawers, the select popover, and the mobile navigation panel, so every floating
+surface shares one material. The promo card inside keeps the bright tertiary
 accent so the panel never carries two accents. The admin uses its own button,
 field, and card primitives, but keeps the shared control and card radii.
 
@@ -262,6 +264,7 @@ field, and card primitives, but keeps the shared control and card radii.
   summary's loading and error labels.
 - Don't offer a purchase action while the price is unavailable; the controls
   share the price's availability.
+- Do give cart removals a short undo window instead of confirming every removal.
 - Don't tint essential text on the teal surface; it stays full white (the
   material caps at ≈4.4:1 with pure white).
 - Don't tune a band's padding locally: the padding above a divider equals the

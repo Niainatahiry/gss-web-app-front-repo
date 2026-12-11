@@ -439,9 +439,10 @@ function Hero() {
                   </span>
                 </div>
 
-                {/* Price card — bottom-right of the hero, glass surface like the header */}
+                {/* Price card — bottom-right of the hero, on a solid scrim
+                    (no backdrop-filter over the animated hero). */}
                 <div className="mt-auto flex w-full justify-end pt-6">
-                  <div className="rounded-card px-4 py-3 backdrop-blur-xl ring-1 ring-white/10">
+                  <div className="rounded-card bg-surface-deep/80 px-4 py-3 ring-1 ring-white/10">
                     <p className="font-body text-[10px] uppercase tracking-[0.15em] text-white/60">
                       À partir de
                     </p>
@@ -518,7 +519,7 @@ function Hero() {
             type="button"
             aria-label="Slide précédent"
             onClick={prevSlide}
-            className="absolute left-1 top-1/2 z-30 hidden -translate-y-1/2 p-2 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] transition-all duration-200 hover:-translate-x-0.5 hover:text-secondary-100 md:flex md:left-2"
+            className="absolute left-1 top-1/2 z-30 hidden -translate-y-1/2 p-2 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] transition-[transform,color] duration-200 hover:-translate-x-0.5 hover:text-secondary-100 md:flex md:left-2"
           >
             <FontAwesomeIcon icon={faAngleLeft} className="text-5xl md:text-6xl" />
           </button>
@@ -526,7 +527,7 @@ function Hero() {
             type="button"
             aria-label="Slide suivant"
             onClick={nextSlide}
-            className="absolute right-1 top-1/2 z-30 hidden -translate-y-1/2 p-2 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] transition-all duration-200 hover:translate-x-0.5 hover:text-secondary-100 md:flex md:right-2"
+            className="absolute right-1 top-1/2 z-30 hidden -translate-y-1/2 p-2 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] transition-[transform,color] duration-200 hover:translate-x-0.5 hover:text-secondary-100 md:flex md:right-2"
           >
             <FontAwesomeIcon icon={faAngleRight} className="text-5xl md:text-6xl" />
           </button>

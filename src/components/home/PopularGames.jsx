@@ -401,7 +401,7 @@ function PopularGames({ sideRails = null }) {
               key={game.id}
               ref={(el) => { cardRefs.current[index] = el }}
               onClick={() => handleGameSelect(index)}
-              className={`relative flex-shrink-0 w-[75vw] max-w-[320px] md:max-w-[420px] rounded-card overflow-hidden snap-center cursor-pointer transition-all duration-300 shadow-e3 ring-1 ring-white/10 ${
+              className={`relative flex-shrink-0 w-[75vw] max-w-[320px] md:max-w-[420px] rounded-card overflow-hidden snap-center cursor-pointer transition-[transform,opacity] duration-300 shadow-e3 ring-1 ring-white/10 ${
                 index === activeIndex 
                   ? 'scale-100 opacity-100' 
                   : 'scale-95 opacity-60'

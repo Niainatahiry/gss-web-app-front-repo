@@ -25,7 +25,7 @@ import { cn } from '../../lib/cn'
 
 const base =
   'inline-flex items-center justify-center gap-2 font-body font-semibold ' +
-  'transition-all duration-200 ease-material cursor-pointer select-none ' +
+  'transition-[background-color,color,transform] duration-200 ease-material cursor-pointer select-none ' +
   'active:scale-[0.98] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-primary ' +

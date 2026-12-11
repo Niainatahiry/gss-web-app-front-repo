@@ -17,7 +17,7 @@ function CompactGameCard({
   return (
     <button
       onClick={() => onSelect?.(index)}
-      className={`relative flex items-center gap-[0.6vw] p-[0.5vw] rounded-card transition-all duration-200 text-left w-full h-full overflow-hidden ${
+      className={`relative flex items-center gap-[0.6vw] p-[0.5vw] rounded-card transition-colors duration-200 text-left w-full h-full overflow-hidden ${
         isActive 
           ? 'bg-white/10 border border-white/20' 
           : 'hover:bg-white/5 border border-transparent'
@@ -59,7 +59,7 @@ function CompactGameCard({
       {/* Arrow indicator */}
       <ChevronRight 
         size={16}
-        className={`shrink-0 transition-all ${isActive ? 'text-white opacity-100' : 'text-white/30 opacity-0'}`} 
+        className={`shrink-0 transition-[opacity,color] ${isActive ? 'text-white opacity-100' : 'text-white/30 opacity-0'}`} 
       />
 
       {/* Timer progress bar — pure CSS, restarts when this card becomes active or the timer is reset */}

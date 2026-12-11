@@ -20,7 +20,7 @@
 export const surface = [
   'surface-wash bg-tertiary-400 text-white',
   'ring-1 ring-white/10 shadow-e1',
-  'transition-all duration-200 ease-material',
+  'transition-colors duration-200 ease-material',
   'hover:bg-tertiary-300 hover:ring-white/20 hover:shadow-e2',
   'focus-visible:bg-tertiary-300 focus-visible:ring-white/80 focus-visible:shadow-e2',
 ].join(' ')

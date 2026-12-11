@@ -32,7 +32,7 @@ function CarouselDots({ count, activeIndex, onSelect, getLabel, groupLabel, clas
           >
             <span
               className={cn(
-                'h-2 rounded-full transition-all duration-300 motion-reduce:transition-none',
+                'h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none',
                 'group-focus-visible:ring-2 group-focus-visible:ring-white/70',
                 'group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-primary',
                 isActive

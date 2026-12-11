@@ -102,7 +102,7 @@ function Select({
             // option stretch the panel): labels wrap inside the panel instead
             // of widening it.
             'z-50 w-[var(--radix-select-trigger-width)] overflow-hidden',
-            'rounded-card bg-tertiary-600/95 p-1 shadow-e4 ring-1 ring-white/10 backdrop-blur-xl',
+            'rounded-card bg-menu-surface p-1 shadow-e4 ring-1 ring-white/10',
             'data-[state=open]:animate-[select-in_120ms_var(--ease-material)]',
             'motion-reduce:animate-none'
           )}

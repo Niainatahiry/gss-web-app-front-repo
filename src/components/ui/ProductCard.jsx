@@ -40,7 +40,13 @@ function ProductCard({
           src={imageSrc}
           alt={productName}
           containerClassName="h-full w-full"
-          className="transition-[opacity,filter] duration-300 group-hover:brightness-110"
+        />
+
+        {/* Hover brighten — an opacity overlay keeps the effect composited
+            instead of animating a filter on the full-size image. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
         />
 
         {/* Glass shine — sweeps across the artwork on hover */}

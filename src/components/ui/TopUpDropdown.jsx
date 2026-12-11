@@ -282,7 +282,7 @@ function SpecialOfferCard({ game }) {
       />
 
       <div className="relative">
-        <span className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-secondary-700">
+        <span className="inline-block rounded-sm bg-secondary px-2 py-1 font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary-700">
           {special.badge}
         </span>
 
@@ -405,7 +405,7 @@ function TopUpDropdown({ isOpen, onOpenChange }) {
                   <span
                     aria-live="polite"
                     aria-atomic="true"
-                    className="pr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45"
+                    className="pr-1 font-display text-[10px] font-medium uppercase tracking-[0.12em] text-white/45"
                   >
                     {activeGame.name}
                   </span>
